@@ -11,3 +11,4 @@ export * from './validate';
 export * from './effects';
 export * from './ask/retrieve';
 export * from './graveyard';
+export * from './compare';

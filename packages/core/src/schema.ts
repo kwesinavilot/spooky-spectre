@@ -331,3 +331,17 @@ export const GraveyardExport = z.object({
   consents: z.array(ConsentRecord),
 });
 export type GraveyardExport = z.infer<typeof GraveyardExport>;
+
+/* ------------------------------------------------------------------ */
+/* Spec 9: explaining what changed between two versions                */
+/* ------------------------------------------------------------------ */
+
+/** The model's explanation of changes. Each point cites `old:<id>` or `new:<id>` passages that were sent. */
+export const ChangeExplanation = z.object({
+  summary: z.string().min(1).max(1200),
+  points: z
+    .array(z.object({ text: z.string().min(1).max(600), citations: z.array(z.string()).max(6) }))
+    .max(10),
+  notStated: z.array(z.string().max(300)).max(6).default([]),
+});
+export type ChangeExplanation = z.infer<typeof ChangeExplanation>;
