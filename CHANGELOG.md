@@ -42,6 +42,15 @@ phishing investigation, multi-browser support, cloud sync and accounts.
   amounts. Dexie version 2 adds the `saved`, `savedVersions` and `consents` tables; `src/graveyard.ts`
   saves, lists, deletes, exports and clears them. Deleting an agreement keeps its consent records and drops
   the link. Tests ran: 11 core tests and 3 storage tests, all passing.
+- Save snapshot on Findings. Nothing is stored until it is pressed. The result says "Saved to Graveyard"
+  with View, or "No changes in the text since you saved this". **Record my choice** saves what the user
+  did (accepted, declined, with changes, not sure) and an optional note as "User confirmed".
+- Observed cookie clicks, only with "Offer to log consent choices" on. A click on a detected accept or
+  reject button inside the detected banner makes the Page tab ask "Save this choice? Rejected optional
+  cookies on example.com" with Save and Not now. The listener is passive and never delays the click;
+  Manage, closing the banner and links never count. The offer lives in session storage and is dropped on
+  navigation. 3 background tests.
+- "Saved from this site" on the Page tab lists up to two saved agreements with Open.
 
 ## [0.12.2] - 2026-10-31
 

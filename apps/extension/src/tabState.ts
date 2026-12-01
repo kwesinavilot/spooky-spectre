@@ -1,7 +1,22 @@
 import { DESIGN_TOKENS } from '@specter/core';
-import type { TabState } from './messaging';
+import type { PendingConsent, TabState } from './messaging';
 
 const key = (tabId: number) => `tab:${tabId}`;
+const consentKey = (tabId: number) => `consent:${tabId}`;
+
+/** An observed click waiting for the user's Save or Not now (Spec 8 R2.3). Session only. */
+export async function getPendingConsent(tabId: number): Promise<PendingConsent | null> {
+  const stored = (await chrome.storage.session.get(consentKey(tabId)))[consentKey(tabId)] as PendingConsent | undefined;
+  return stored ?? null;
+}
+
+export async function setPendingConsent(tabId: number, pending: PendingConsent): Promise<void> {
+  await chrome.storage.session.set({ [consentKey(tabId)]: pending });
+}
+
+export async function clearPendingConsent(tabId: number): Promise<void> {
+  await chrome.storage.session.remove(consentKey(tabId));
+}
 
 /**
  * Per-tab detection state, kept in chrome.storage.session because the service
@@ -19,7 +34,8 @@ export async function setTabState(tabId: number, state: TabState): Promise<void>
 }
 
 export async function clearTabState(tabId: number): Promise<void> {
-  await chrome.storage.session.remove(key(tabId));
+  // A pending observed click belongs to the page it happened on.
+  await chrome.storage.session.remove([key(tabId), consentKey(tabId)]);
   await setBadge(tabId, false);
 }
 

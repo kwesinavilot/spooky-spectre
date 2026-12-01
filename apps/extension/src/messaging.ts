@@ -65,7 +65,25 @@ export type SpecterMessage =
   | { type: 'extract'; requestId: string; target: ExtractTarget }
   // content script -> side panel
   | { type: 'extracted'; requestId: string; doc: ExtractedDocument }
-  | { type: 'extract-failed'; requestId: string; reason: ExtractFailure };
+  | { type: 'extract-failed'; requestId: string; reason: ExtractFailure }
+  // content script -> background: the user clicked a detected accept or reject cookie control (Spec 8 R2.3)
+  | { type: 'consent-observed'; choice: 'accepted' | 'rejected'; controlLabel: string }
+  // side panel -> background
+  | { type: 'get-pending-consent'; tabId: number }
+  | { type: 'pending-consent'; pending: PendingConsent | null }
+  | { type: 'clear-pending-consent'; tabId: number }
+  // background -> extension pages
+  | { type: 'pending-consent-changed'; tabId: number }
+  // any extension page -> others: saved data changed
+  | { type: 'graveyard-changed' };
+
+/** A click Specter observed and may offer to save. Kept per tab in session storage, never written to disk. */
+export interface PendingConsent {
+  domain: string;
+  choice: 'accepted' | 'rejected';
+  controlLabel: string;
+  observedAt: string;
+}
 
 export async function sendMessage(message: SpecterMessage): Promise<SpecterMessage | undefined> {
   try {

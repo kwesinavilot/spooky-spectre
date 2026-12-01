@@ -1,6 +1,14 @@
-import { cleanUrl, DetectionResult } from '@specter/core';
+import { cleanUrl, DetectionResult, domainOf } from '@specter/core';
 import type { SpecterMessage } from './messaging';
-import { clearTabState, getTabState, setTabState } from './tabState';
+import { getPrefs } from './prefs';
+import {
+  clearPendingConsent,
+  clearTabState,
+  getPendingConsent,
+  getTabState,
+  setPendingConsent,
+  setTabState,
+} from './tabState';
 import { syncRegistrations } from './access';
 
 /**
@@ -31,6 +39,30 @@ export async function handleBackgroundMessage(
     }
     case 'get-tab-state':
       return { type: 'tab-state', state: await getTabState(message.tabId) };
+    case 'consent-observed': {
+      // From the page, so checked here (NFR-02). Only the top frame, only a clear choice, only when the
+      // user asked Specter to offer consent logging. Nothing is written to disk until the user presses Save.
+      const tabId = sender.tab?.id;
+      if (tabId === undefined || (sender.frameId ?? 0) !== 0) return undefined;
+      if (message.choice !== 'accepted' && message.choice !== 'rejected') return undefined;
+      if (typeof message.controlLabel !== 'string' || message.controlLabel.length === 0) return undefined;
+      if (!(await getPrefs()).offerConsentLog) return undefined;
+      const domain = sender.tab?.url ? domainOf(sender.tab.url) : '';
+      if (!domain) return undefined;
+      await setPendingConsent(tabId, {
+        domain,
+        choice: message.choice,
+        controlLabel: message.controlLabel.slice(0, 80),
+        observedAt: new Date().toISOString(),
+      });
+      void chrome.runtime.sendMessage({ type: 'pending-consent-changed', tabId }).catch(() => {});
+      return undefined;
+    }
+    case 'get-pending-consent':
+      return { type: 'pending-consent', pending: await getPendingConsent(message.tabId) };
+    case 'clear-pending-consent':
+      await clearPendingConsent(message.tabId);
+      return undefined;
     default:
       return undefined;
   }

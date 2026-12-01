@@ -1,6 +1,13 @@
 // Subpath imports keep the Zod schemas out of the page (NFR-03). Results are
 // validated where they are received: the background worker and side panel.
-import { detectPage, type DetectOutcome } from '@specter/core/detect';
+import {
+  choiceForControlRole,
+  classifyControlLabel,
+  controlLabel,
+  detectPage,
+  isControlElement,
+  type DetectOutcome,
+} from '@specter/core/detect';
 import { chooseRoot, extractDocument } from '@specter/core/extract';
 import { shouldAnalyze } from '@specter/core/privacy';
 import type { AgreementKind, DetectionResult } from '@specter/core/schema';
@@ -80,6 +87,14 @@ export default defineContentScript({
       // FR-DET-10: banners often appear after load. Watch briefly in background mode.
       if (!onDemand) watchForLateBanners(first, run);
     });
+
+    // Spec 8 R2.3: only when the user turned on "Offer to log consent choices".
+    if (prefs.offerConsentLog) {
+      watchConsentClicks(() => {
+        const o = outcome as DetectOutcome | null;
+        return o && !o.excluded ? (o.banner?.element ?? null) : null;
+      });
+    }
   },
 });
 
@@ -91,6 +106,36 @@ function mountOverlayHost(): void {
   // Shadow root isolates overlay styles from the site; it renders nothing until a finding exists.
   host.attachShadow({ mode: 'open' });
   document.documentElement.append(host);
+}
+
+/**
+ * Notices a click on a detected accept or reject control inside the detected cookie banner, and tells the
+ * background so the side panel can offer to save it (Spec 8 R2.3). The listener is passive and in the
+ * capture phase: it never calls preventDefault or stopPropagation, so the site's button works as always.
+ * Only the control's label is read. Links, long labels, "Manage" and unlabelled controls are ignored, so a
+ * choice is never inferred.
+ */
+function watchConsentClicks(currentBanner: () => Element | null): void {
+  document.addEventListener(
+    'click',
+    (event) => {
+      const banner = currentBanner();
+      if (!banner) return;
+      const path = event.composedPath();
+      if (!path.includes(banner)) return;
+      const control = path.find((n): n is Element => n instanceof Element && isControlElement(n));
+      // Same rule as a "Detected" control: a real button with a short label.
+      if (!control || control.localName === 'a') return;
+      const label = controlLabel(control);
+      if (!label || label.length > 40) return;
+      const choice = choiceForControlRole(classifyControlLabel(label));
+      if (!choice) return;
+      void chrome.runtime
+        .sendMessage({ type: 'consent-observed', choice, controlLabel: label } satisfies SpecterMessage)
+        .catch(() => {});
+    },
+    { capture: true, passive: true },
+  );
 }
 
 function whenIdle(fn: () => void): void {

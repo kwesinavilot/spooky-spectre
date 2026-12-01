@@ -7,9 +7,11 @@ Status: **in progress**. `[x]` means built and checked in the repository.
   `formatBytes`, `choiceForControlRole`, with 11 unit tests (`packages/core/test/graveyard`). _R1.3, R1.4, R2.3, R3.5, R4.3_
 - [x] 3 Dexie version 2 and `src/graveyard.ts` storage API, with 3 tests on fake IndexedDB
   (`apps/extension/test/graveyard.test.ts`). _R1, R2, R4_
-- [ ] 4 Save snapshot on Findings, the result line with View, Record my choice. _R1.1, R1.5, R2.2_
-- [ ] 5 Observed click offer: content script listener, background session state, Page tab prompt. _R2.3_
-- [ ] 6 Recently saved on the Page tab. _R5.1_
+- [x] 4 Save snapshot on Findings, the result line with View, Record my choice (`SaveSnapshot` in
+  `FindingsTab.tsx`, `src/ui/ConsentForm.tsx`). _R1.1, R1.5, R2.2_
+- [x] 5 Observed click offer: `watchConsentClicks` in the content script, `consent-observed` checked in the
+  background and kept in session storage, "Save this choice?" in `PageExtras.tsx`. 3 background tests. _R2.3_
+- [x] 6 "Saved from this site" on the Page tab, up to two, with Open. _R5.1_
 - [ ] 7 Graveyard page: nav, Agreements list and detail, Consent history, search, deep link. _R3_
 - [ ] 8 Your data in the Graveyard, side panel Settings (Spec 6 task 17) and Options. _R4_
 - [ ] 9 Docs, changelog, version bump, Chrome check by the user. _Acceptance_

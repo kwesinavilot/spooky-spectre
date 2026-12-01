@@ -28,6 +28,7 @@ import {
 import { openTab } from '../../src/nav';
 import { useSettings } from '../../src/store/settings';
 import { useSidePanel } from '../../src/store/sidepanel';
+import { PageExtras } from './PageExtras';
 
 type View =
   | { kind: 'loading' }
@@ -296,6 +297,7 @@ export function PageTab() {
           if (tab && (await allowSite(tab.url))) void load();
         }}
       />
+      {tab && view.kind !== 'loading' && view.kind !== 'blocked' ? <PageExtras tabId={tab.id} url={tab.url} /> : null}
       <InsetCard>
         <p className="text-caption text-muted">
           On-device scan is free. AI analysis sends selected excerpts to your provider, and only when you ask.

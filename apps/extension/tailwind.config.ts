@@ -10,6 +10,8 @@ const config: Config = {
   presets: [preset],
   content: [
     './entrypoints/**/*.{ts,tsx,html}',
+    // Shared screens used by several surfaces (Spec 8: consent form, data section).
+    './src/**/*.tsx',
     '../../packages/ui/src/**/*.{ts,tsx}',
   ],
 };

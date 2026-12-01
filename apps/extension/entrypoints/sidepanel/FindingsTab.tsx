@@ -1,7 +1,10 @@
 import { useState } from 'react';
-import type { ClauseFinding, ExtractedDocument } from '@specter/core';
+import type { ClauseFinding, ExtractedDocument, SavePlan } from '@specter/core';
 import { Button, Card, Chip, InsetCard, SourceQuote } from '@specter/ui';
-import { sortFindings, useFindings, type ImpactFilter } from '../../src/findingsStore';
+import { sortFindings, useFindings, type AnalysisMode, type ImpactFilter } from '../../src/findingsStore';
+import { saveSnapshot } from '../../src/graveyard';
+import { openGraveyard } from '../../src/nav';
+import { ConsentForm } from '../../src/ui/ConsentForm';
 import { ANALYSIS_MESSAGE, CATEGORY_LABEL, coverageLabel } from '../../src/labels';
 import { showOnPage, type ShowResult } from '../../src/showOnPage';
 import { useSidePanel } from '../../src/store/sidepanel';
@@ -61,6 +64,7 @@ export function FindingsTab() {
           {mode === 'limited' ? <Chip>Limited · on-device only</Chip> : null}
         </div>
         <h3 className="text-h3 font-semibold">{doc.title || 'Untitled agreement'}</h3>
+        <SaveSnapshot key={doc.documentHash} doc={doc} findings={findings} mode={mode} />
       </Card>
 
       {mode === 'limited' ? (
@@ -219,5 +223,93 @@ function FindingCard({
         </>
       ) : null}
     </Card>
+  );
+}
+
+const SAVE_MESSAGE: Record<SavePlan['status'], string> = {
+  saved: 'Saved to Graveyard.',
+  updated: 'Saved to Graveyard. The findings were added to the version you saved before.',
+  unchanged: 'No changes in the text since you saved this.',
+};
+
+/**
+ * Save snapshot (Spec 8 R1). Nothing about the agreement is stored until this is pressed. After saving,
+ * the user can open it in the Graveyard and record what they chose.
+ */
+function SaveSnapshot({ doc, findings, mode }: { doc: ExtractedDocument; findings: ClauseFinding[]; mode: AnalysisMode }) {
+  const [busy, setBusy] = useState(false);
+  const [plan, setPlan] = useState<SavePlan | null>(null);
+  const [error, setError] = useState(false);
+  const [recording, setRecording] = useState(false);
+  const [recorded, setRecorded] = useState<string | null>(null);
+
+  const save = async () => {
+    setBusy(true);
+    setError(false);
+    try {
+      setPlan(await saveSnapshot({ doc, findings, analysis: mode }));
+    } catch {
+      setError(true);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const subject = doc.kind === 'cookie_banner' ? 'cookies' : 'agreement';
+
+  return (
+    <div className="mt-3">
+      {!plan ? (
+        <>
+          <Button variant="secondary" onClick={() => void save()} disabled={busy}>
+            {busy ? 'Saving' : 'Save snapshot'}
+          </Button>
+          <p className="mt-2 text-caption text-muted">
+            Keeps this text{mode === 'ai' ? ' and its verified findings' : ''} on this device, so you can come back to it.
+          </p>
+        </>
+      ) : (
+        <InsetCard>
+          <p className="text-small text-fg" role="status">
+            {SAVE_MESSAGE[plan.status]}
+          </p>
+          <div className="mt-2 flex flex-wrap gap-2">
+            <Button variant="secondary" onClick={() => void openGraveyard(plan.agreement.id)}>
+              View
+            </Button>
+            {!recording && !recorded ? (
+              <Button variant="quiet" onClick={() => setRecording(true)}>
+                Record my choice
+              </Button>
+            ) : null}
+          </div>
+          {recorded ? (
+            <p className="mt-2 text-caption text-fg" role="status">
+              {recorded}
+            </p>
+          ) : null}
+        </InsetCard>
+      )}
+      {error ? (
+        <p className="mt-2 text-caption text-high-text" role="alert">
+          Specter could not save this. Try again.
+        </p>
+      ) : null}
+      {plan && recording ? (
+        <div className="mt-3">
+          <ConsentForm
+            site={plan.agreement.domain}
+            subject={subject}
+            agreementId={plan.agreement.id}
+            versionId={plan.version.id}
+            onSaved={() => {
+              setRecording(false);
+              setRecorded('Your choice is in Consent history.');
+            }}
+            onCancel={() => setRecording(false)}
+          />
+        </div>
+      ) : null}
+    </div>
   );
 }

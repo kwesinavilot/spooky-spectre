@@ -12,8 +12,8 @@ function storageArea(data: Area) {
     async set(items: Area) {
       Object.assign(data, structuredClone(items));
     },
-    async remove(key: string) {
-      delete data[key];
+    async remove(keys: string | string[]) {
+      for (const key of Array.isArray(keys) ? keys : [keys]) delete data[key];
     },
   };
 }
