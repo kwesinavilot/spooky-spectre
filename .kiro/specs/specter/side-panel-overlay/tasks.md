@@ -38,7 +38,8 @@ file). `[x]` is built and checked in the repository; the overlay has not been ch
 - [x] 16 Settings: haunting level Segmented, respect reduced motion switch, excluded domains editor, "This site".
   Built in `App.tsx` (`SettingsBody`) on the chrome.storage preferences the page reads. Options still shows
   only the built-in list. Not yet checked in Chrome. _R6.2_
-- [ ] 17 Data section: size used, Export JSON, Delete all with confirm. **Blocked by Spec 8.** _R6.3_
+- [x] 17 Data section: size used, Export JSON, Delete all with confirm. Built with Spec 8 (`src/ui/DataSection.tsx`
+  in Settings, the Graveyard and Options). Not yet checked in Chrome. _R6.3_
 - [ ] 18 Resurrection. **Blocked by Spec 8 and Spec 9.** _R7_
 - [ ] 19 Chrome check on the Streamly demo for each effect level, reduced motion on and off. Recorded here by the
   user. **Still to do by the user.**

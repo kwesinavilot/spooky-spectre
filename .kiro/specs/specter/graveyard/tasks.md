@@ -12,6 +12,8 @@ Status: **in progress**. `[x]` means built and checked in the repository.
 - [x] 5 Observed click offer: `watchConsentClicks` in the content script, `consent-observed` checked in the
   background and kept in session storage, "Save this choice?" in `PageExtras.tsx`. 3 background tests. _R2.3_
 - [x] 6 "Saved from this site" on the Page tab, up to two, with Open. _R5.1_
-- [ ] 7 Graveyard page: nav, Agreements list and detail, Consent history, search, deep link. _R3_
-- [ ] 8 Your data in the Graveyard, side panel Settings (Spec 6 task 17) and Options. _R4_
+- [x] 7 Graveyard page: nav, Agreements list and detail (versions, findings, linked choices, delete), Consent
+  history (add, delete), search across both, deep link `#agreement=<id>`. _R3_
+- [x] 8 Your data (`src/ui/DataSection.tsx`, `ConfirmDialog.tsx`) in the Graveyard, side panel Settings
+  (Spec 6 task 17) and Options. _R4_
 - [ ] 9 Docs, changelog, version bump, Chrome check by the user. _Acceptance_

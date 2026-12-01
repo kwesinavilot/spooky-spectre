@@ -17,12 +17,13 @@ The rules are in `.kiro/steering/privacy.md`. This page records how the code mee
 | Revoking access in Chrome's settings turns detection off | `syncRegistrations` on `permissions.onRemoved` |
 | Excluded and paused sites never get the detection script | `excludeMatches` in `access.ts`, plus the `shouldAnalyze` check in the content script |
 | Detection results kept per tab only, cleared on navigation and close, no page text | `apps/extension/src/tabState.ts`, `backgroundHandlers.ts` |
+| Extracted text and findings stay in memory until the user presses Save snapshot | `findingsStore.ts`; `saveSnapshot` in `src/graveyard.ts` is the only writer |
+| Consent is never inferred: only a click on a detected accept or reject button, offered for Save, or what the user enters | `watchConsentClicks` in `entrypoints/content.ts` (passive, no `preventDefault`), the `consent-observed` check in `backgroundHandlers.ts`, `ConsentForm` |
+| An observed click is kept in session storage until Save or Not now, and dropped on navigation and close | `setPendingConsent` / `clearTabState` in `tabState.ts` |
+| Delete one, Delete all (with a confirm naming the amounts) and Export JSON for saved data | `deleteAgreement`, `deleteConsent`, `deleteAll`, `downloadExport` in `src/graveyard.ts`; `DataSection` |
+| The export holds saved agreements and consent records only: no keys, no settings | `exportAll` (`GraveyardExport` schema) |
 
-## Planned (Spec 2 Phase 6, later specs)
-
-- The Options and onboarding screens that explain Chrome's "read and change data on all
-  websites" warning before asking.
-- Extracted text stays in memory until the user saves (Spec 8).
+## Planned (later specs)
 - A linked policy page is read automatically during an analysis once the user has given the
   one-time consent (onboarding, changeable in Settings and Options), and on a button click
   otherwise. No cookies are sent and nothing is stored. This is the only network request before

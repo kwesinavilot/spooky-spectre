@@ -9,9 +9,10 @@ today; plans live in `.kiro/specs/`, and user-facing help lives in `packages/hel
 | [Detection and extraction](detection-extraction.md) | How Specter finds agreements and reads them (Spec 2) |
 | [UI and design tokens](ui.md) | Colors, fonts, Tailwind classes, contrast checks and components |
 | [Effects and scares](effects.md) | Ghosts, Possession, Resurrection and their limits |
+| [The Graveyard](graveyard.md) | Saved agreements, versions, the consent ledger and your data (Spec 8) |
 | [Privacy model](privacy.md) | What is read, what is stored, what leaves the device |
 | [Development](development.md) | Setup, commands, tests, demo pages and known tooling issues |
 
-Status: Spec 1 (Foundation) is done at v0.6.0. Spec 2 (Detection and extraction) is code complete
-at v0.7.0, with the manual Chrome checks still open. See [CHANGELOG.md](../CHANGELOG.md) for the
-full history and [corpus/README.md](../corpus/README.md) for the real-page results.
+Status: Specs 1 to 8 and 10 are built; Spec 9 (version comparison) is next. The roadmap table in
+[CHANGELOG.md](../CHANGELOG.md) has the state of each spec, and [corpus/README.md](../corpus/README.md)
+has the real-page results.

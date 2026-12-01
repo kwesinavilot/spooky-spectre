@@ -10,10 +10,13 @@ import { Logo } from './components';
 export function AppShell({
   title,
   onHelp,
+  wide = false,
   children,
 }: {
   title: string;
   onHelp?: () => void;
+  /** 1280 wide instead of 960, for the Graveyard (design steering §6E). */
+  wide?: boolean;
   children: ReactNode;
 }) {
   return (
@@ -30,7 +33,7 @@ export function AppShell({
           </IconButton>
         ) : null}
       </header>
-      <main className="mx-auto max-w-[960px] p-6">{children}</main>
+      <main className={`mx-auto p-6 ${wide ? 'max-w-[1280px]' : 'max-w-[960px]'}`}>{children}</main>
     </div>
   );
 }

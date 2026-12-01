@@ -51,6 +51,16 @@ phishing investigation, multi-browser support, cloud sync and accounts.
   Manage, closing the banner and links never count. The offer lives in session storage and is dropped on
   navigation. 3 background tests.
 - "Saved from this site" on the Page tab lists up to two saved agreements with Open.
+- The Graveyard page (`graveyard.html`, 1280 wide). Left nav with Agreements, Consent history, Changes
+  ("Next", Spec 9), Reminders ("Later") and Your data, plus storage used. Search across saved agreements
+  and consent records. An agreement shows its versions, the verified findings of the chosen version with
+  quotes and sections, its recorded choices and Record my choice, and Delete with an inline confirm.
+  Consent history lists records with "Observed click" or "User confirmed", Add entry and delete. Every
+  list says "A record is a note, not legal proof." `#agreement=<id>` opens one agreement.
+- Your data (Spec 6 task 17) in the Graveyard, side panel Settings and Options: counts, size used, Export
+  JSON (saved agreements and consent records only, no keys or settings) and Delete all with a dialog that
+  names the amounts and focuses Cancel. It replaces the placeholder buttons in Options.
+- `docs/graveyard.md`, and the privacy page now lists the saving, consent and deletion rules.
 
 ## [0.12.2] - 2026-10-31
 

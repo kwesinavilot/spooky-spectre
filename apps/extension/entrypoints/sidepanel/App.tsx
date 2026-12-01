@@ -16,6 +16,7 @@ import { useSidePanel, type SidePanelTab } from '../../src/store/sidepanel';
 import { openTab } from '../../src/nav';
 import { getPrefs, setPrefs, type SpecterPrefs } from '../../src/prefs';
 import { sendToTab } from '../../src/messaging';
+import { DataSection } from '../../src/ui/DataSection';
 import { PageTab } from './PageTab';
 import { FindingsTab } from './FindingsTab';
 import { AskTab } from './AskTab';
@@ -339,7 +340,12 @@ function SettingsBody() {
       </Card>
 
       <Card>
-        <p className="text-small text-muted">Site access and your data are in Options.</p>
+        <h3 className="mb-2 text-h4 font-semibold">Your data</h3>
+        <DataSection compact />
+      </Card>
+
+      <Card>
+        <p className="text-small text-muted">Site access is in Options.</p>
         <Button className="mt-3" variant="secondary" onClick={() => openTab('options')}>
           Open Options
         </Button>

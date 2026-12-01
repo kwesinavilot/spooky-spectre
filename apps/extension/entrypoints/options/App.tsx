@@ -3,6 +3,7 @@ import { useSettings } from '../../src/store/settings';
 import { openTab } from '../../src/nav';
 import { DEFAULT_EXCLUDED_DOMAINS } from '@specter/core';
 import { SiteAccess } from './SiteAccess';
+import { DataSection } from '../../src/ui/DataSection';
 
 export default function App() {
   const providerId = useSettings((s) => s.providerId);
@@ -33,11 +34,8 @@ export default function App() {
             ))}
           </ul>
         </SectionCard>
-        <SectionCard title="Data export">
-          <Button variant="secondary">Export JSON</Button>
-        </SectionCard>
-        <SectionCard title="Delete all">
-          <Button variant="danger">Delete all</Button>
+        <SectionCard title="Your data">
+          <DataSection />
         </SectionCard>
         <SectionCard title="Replay onboarding">
           <Button variant="quiet" onClick={() => openTab('onboarding')}>
