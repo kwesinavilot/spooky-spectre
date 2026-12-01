@@ -20,7 +20,7 @@ Spec roadmap:
 | 5 | Clause analysis and validation | MVP | Done (`.kiro/specs/specter/clause-analysis`). Live analysis checked. Possession moved to Spec 6 |
 | 6 | Side panel (Contract Exorcist) and Spectral Vision overlay | MVP | Done in v0.12.0 (`.kiro/specs/specter/side-panel-overlay`), closed at the user's request. Carried forward: tasks 17 and 18 (Specs 8 and 9) and task 19, the Chrome check, which is still the user's. Overlay effects are not yet seen working in Chrome |
 | 7 | Onboarding and tutorial | MVP | Done. Ghost waves and step 4 effects tested by the user |
-| 8 | Graveyard, saving and consent search | MVP | Not started |
+| 8 | Graveyard, saving and consent search | MVP | Done in v0.13.0 (`.kiro/specs/specter/graveyard`). Chrome check by the user still open |
 | 9 | Version comparison (Haunting Timeline) | MVP | Not started |
 | 10 | Ask Specter | MVP | Done (`.kiro/specs/specter/ask-specter`). Asking about saved or changed agreements waits for Specs 8 and 9 |
 | 11 | Reminders | Later | Deferred |
@@ -33,6 +33,12 @@ phishing investigation, multi-browser support, cloud sync and accounts.
 ---
 
 ## [Unreleased]
+
+## [0.13.0] - 2026-10-31
+
+Spec 8 (the Graveyard: saving and consent search) closed. Spec 6 task 17 (Your data) is done with it. The
+Chrome check of the acceptance steps in `.kiro/specs/specter/graveyard/requirements.md` is still open.
+Tests at release: core 133 passed, extension 59 passed; typecheck clean in core, ui and the extension.
 
 ### Added
 - Spec 8 data layer (`.kiro/specs/specter/graveyard`). Schemas for saved agreements, saved versions,
