@@ -24,8 +24,8 @@ Spec roadmap:
 | 9 | Version comparison (Haunting Timeline) | MVP | Done in v0.14.0 (`.kiro/specs/specter/version-comparison`). Chrome check by the user still open |
 | 10 | Ask Specter | MVP | Done (`.kiro/specs/specter/ask-specter`). Asking about saved or changed agreements waits for Specs 8 and 9 |
 | 11 | Reminders | Later | Deferred |
-| 12 | Help Center and coach marks | MVP | Not started |
-| 13 | Accessibility, polish and performance | MVP | Not started |
+| 12 | Help Center and coach marks | MVP | Done in v0.15.0 (`.kiro/specs/specter/help-center`). Chrome check by the user still open; legal text not yet reviewed by a lawyer |
+| 13 | Accessibility, polish and performance | MVP | Done in v0.15.0 (`.kiro/specs/specter/accessibility-polish`). Manual keyboard, screen reader and zoom checks by the user still open |
 
 Later, outside the MVP: automatic monitoring of saved policies, subscription reminders, scam and
 phishing investigation, multi-browser support, cloud sync and accounts.
@@ -33,6 +33,43 @@ phishing investigation, multi-browser support, cloud sync and accounts.
 ---
 
 ## [Unreleased]
+
+## [0.15.0] - 2026-10-31
+
+Spec 12 (Help Center, utility pages, coach marks) and Spec 13 (accessibility, polish and performance)
+closed. With them every MVP spec is built; Spec 11 (reminders) stays deferred. Manual checks in Chrome
+remain for Specs 6, 8, 9, 12 and 13.
+Checks at release: lint clean; core 143, ai 25 and extension 78 tests passed; typecheck clean in core, ai,
+help, ui and the extension; production build succeeded (sizes in `docs/accessibility.md`).
+
+### Added
+- Help Center (`help.html`): search over articles and common questions, three quick-start cards, common
+  questions (including cookie banners in frames, partial coverage, key storage and Quiet mode), 26 articles
+  in four categories, and "Still stuck?" with Report a problem, which opens the public issue tracker.
+- Terms of Service and Privacy Policy with a table of contents, Disclaimer with the label legend, and What's
+  new with bundled release notes and "Coming later". No placeholders: Specter is described as an independent
+  open-source project, and the legal pages say they have not been reviewed by a lawyer.
+- All help content is markdown in `packages/help`, read by a new parser in `packages/core/src/markdown` and
+  rendered as React text, never HTML. Unsafe links stay text.
+- Links to the pages from the side panel Settings footer (with the version), the Findings footer, the popup
+  and every "?" button.
+- Coach marks: three one-time tips in the side panel, dismissed for good with "Got it"; "Show tips again"
+  in Settings.
+- A static accessibility check over every component file: raw buttons need a type and a focus style, form
+  controls need a focus style, no `outline-none`, no clickable divs, no `dangerouslySetInnerHTML`, images
+  need `alt`, new-tab links need `noopener`. `docs/accessibility.md` records the audit and bundle sizes.
+
+### Changed
+- Side panel tab content fades in over 120 ms and drill-ins over 160 ms; nothing moves under Quiet or
+  reduced motion.
+- Focus styles added where the check found none (Findings filters and titles, Ask field and citations, AI
+  connectivity controls, onboarding Skip setup, Graveyard version radios, Explain changes preview, error
+  screen). `outline-none` removed from two headings.
+- The Help catalog drops the trial-reminder article (reminders are post-MVP) and rewrites descriptions that
+  did not match what is built.
+
+### Fixed
+- A help article said Specter does not call a site "a scam"; the banned-word check caught it.
 
 ## [0.14.0] - 2026-10-31
 
