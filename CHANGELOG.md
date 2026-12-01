@@ -21,7 +21,7 @@ Spec roadmap:
 | 6 | Side panel (Contract Exorcist) and Spectral Vision overlay | MVP | Done in v0.12.0 (`.kiro/specs/specter/side-panel-overlay`), closed at the user's request. Carried forward: tasks 17 and 18 (Specs 8 and 9) and task 19, the Chrome check, which is still the user's. Overlay effects are not yet seen working in Chrome |
 | 7 | Onboarding and tutorial | MVP | Done. Ghost waves and step 4 effects tested by the user |
 | 8 | Graveyard, saving and consent search | MVP | Done in v0.13.0 (`.kiro/specs/specter/graveyard`). Chrome check by the user still open |
-| 9 | Version comparison (Haunting Timeline) | MVP | Not started |
+| 9 | Version comparison (Haunting Timeline) | MVP | Done in v0.14.0 (`.kiro/specs/specter/version-comparison`). Chrome check by the user still open |
 | 10 | Ask Specter | MVP | Done (`.kiro/specs/specter/ask-specter`). Asking about saved or changed agreements waits for Specs 8 and 9 |
 | 11 | Reminders | Later | Deferred |
 | 12 | Help Center and coach marks | MVP | Not started |
@@ -33,6 +33,34 @@ phishing investigation, multi-browser support, cloud sync and accounts.
 ---
 
 ## [Unreleased]
+
+## [0.14.0] - 2026-10-31
+
+Spec 9 (version comparison and Resurrection) closed, and Spec 6 task 18 with it. The Chrome check of the
+acceptance steps in `.kiro/specs/specter/version-comparison/requirements.md` is still open.
+Tests at release: core 140 passed, ai 25 passed, extension 63 passed; typecheck clean in core, ai and the
+extension.
+
+### Added
+- Version comparison on the device (`packages/core/src/compare`). Sections are paired by heading, ignoring
+  numbering and case; changed sections get a word diff with removed words struck through and added words
+  underlined. On the Streamly demo, v1 to v2 is one change: "aggregated" removed, "and affiliated
+  companies" added. 7 tests, including a property test that both texts are always rebuilt exactly.
+- Changes in the Graveyard: agreements with two or more versions, version chips A → B, changed, added and
+  removed counts, "A changed policy is not a new consent", and Version A and B cards per changed section.
+  Compare from the agreement list and the agreement page; `#changes=<id>` deep link.
+- Explain changes (AI, optional). Shows the old and new passages that will be sent first; the answer's
+  points must cite them or they are dropped. 3 tests.
+- Recheck on the Page tab for a saved page: "No changes in the text", or the new text saved as a version.
+  Manual only.
+- Resurrection: after Recheck, or when an analyzed page differs from its saved version, the most changed
+  section's old passage comes back beside the new one. It says "You saved this on <date>", or "You
+  recorded accepting this on <date>" only when the user recorded it. Immersive rises with a ghost over
+  500 ms, Subtle crossfades in 150 ms, Quiet and reduced motion do not move. Shown in the side panel and
+  the Changes view, not on the web page.
+- Ask about changes: "What changed since I saved this?" appears when a saved, different version exists,
+  and questions about change send the saved and current passages, labelled with their dates. 4 tests.
+- `docs/versions.md`.
 
 ## [0.13.0] - 2026-10-31
 
