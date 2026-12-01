@@ -34,6 +34,15 @@ phishing investigation, multi-browser support, cloud sync and accounts.
 
 ## [Unreleased]
 
+### Added
+- Spec 8 data layer (`.kiro/specs/specter/graveyard`). Schemas for saved agreements, saved versions,
+  consent records and the export file. Pure rules in `packages/core/src/graveyard`: the same address and
+  kind is one agreement, the same text adds no version, a changed text adds one, AI findings fill in a
+  version first saved without them, search over saved records only, and the Delete all wording with
+  amounts. Dexie version 2 adds the `saved`, `savedVersions` and `consents` tables; `src/graveyard.ts`
+  saves, lists, deletes, exports and clears them. Deleting an agreement keeps its consent records and drops
+  the link. Tests ran: 11 core tests and 3 storage tests, all passing.
+
 ## [0.12.2] - 2026-10-31
 
 ### Changed

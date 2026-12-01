@@ -7,7 +7,13 @@ import { scorePageKinds } from './pageKind';
 import { findActionControls, hasConsentCheckbox, hasSubscriptionTerms } from './forms';
 
 export { findBanner, type BannerMatch } from './banner';
-export { classifyControlLabel, CONTROL_PATTERNS } from './controls';
+export {
+  choiceForControlRole,
+  classifyControlLabel,
+  controlLabel,
+  CONTROL_PATTERNS,
+  isControlElement,
+} from './controls';
 export { classifyLinkText, findPolicyLinks } from './links';
 export { scorePageKind, scorePageKinds, PAGE_KIND_THRESHOLD } from './pageKind';
 export { findActionControls, hasConsentCheckbox, hasSubscriptionTerms } from './forms';

@@ -57,6 +57,16 @@ export function controlLabel(el: Element): string | null {
   return text;
 }
 
+/**
+ * The consent choice a click on a cookie control clearly means, or null. "Manage" opens settings and is
+ * not a choice; an unlabelled or other control is never treated as one (Spec 8 R2.3).
+ */
+export function choiceForControlRole(role: ControlRole | null): 'accepted' | 'rejected' | null {
+  if (role === 'accept_all') return 'accepted';
+  if (role === 'reject_optional') return 'rejected';
+  return null;
+}
+
 export function toCookieControl(el: Element): CookieControl | null {
   const label = controlLabel(el);
   if (!label) return null;

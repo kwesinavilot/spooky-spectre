@@ -1,5 +1,5 @@
 import Dexie, { type Table } from 'dexie';
-import type { AgreementRecord } from '@specter/core';
+import type { AgreementRecord, ConsentRecord, SavedAgreement, SavedVersion } from '@specter/core';
 
 export interface VersionRow {
   id?: number;
@@ -19,16 +19,21 @@ export interface DismissedTipRow {
 }
 
 /**
- * Specter's local IndexedDB store. Version 1 (FR-DB-01..07).
- * Agreements are keyed by id; versions hold prior snapshots for the Haunting
- * Timeline; settings holds haunting level, excluded domains, provider id;
- * dismissedTips holds coach-mark dismissals.
+ * Specter's local IndexedDB store.
+ *
+ * Version 1 (Spec 1): `agreements` and `versions` hold the first AgreementRecord shape, `settings` the
+ * settings store, `dismissedTips` coach-mark dismissals. The app no longer writes `agreements` or `versions`.
+ * Version 2 (Spec 8, the Graveyard): `saved` (one row per agreement), `savedVersions` (the text of each
+ * save) and `consents` (the consent ledger). Nothing is written to them without a user action.
  */
 export class SpecterDB extends Dexie {
   agreements!: Table<AgreementRecord, string>;
   versions!: Table<VersionRow, number>;
   settings!: Table<SettingRow, string>;
   dismissedTips!: Table<DismissedTipRow, string>;
+  saved!: Table<SavedAgreement, string>;
+  savedVersions!: Table<SavedVersion, string>;
+  consents!: Table<ConsentRecord, string>;
 
   constructor() {
     super('specter');
@@ -37,6 +42,11 @@ export class SpecterDB extends Dexie {
       versions: '++id, agreementId, capturedAt',
       settings: 'key',
       dismissedTips: 'id',
+    });
+    this.version(2).stores({
+      saved: 'id, domain, lastSavedAt',
+      savedVersions: 'id, agreementId, savedAt',
+      consents: 'id, domain, recordedAt, agreementId',
     });
   }
 }

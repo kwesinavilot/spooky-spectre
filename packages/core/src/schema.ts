@@ -257,3 +257,77 @@ export const AskReply = z.object({
   followUps: z.array(z.string().max(160)).max(5).default([]),
 });
 export type AskReply = z.infer<typeof AskReply>;
+
+/* ------------------------------------------------------------------ */
+/* Spec 8: the Graveyard (saved agreements and the consent ledger)     */
+/* ------------------------------------------------------------------ */
+
+/** One agreement the user saved: an address and kind, with one or more versions. */
+export const SavedAgreement = z.object({
+  /** Host, path and kind, so the same agreement saved twice is one row. */
+  id: z.string().min(1),
+  domain: z.string().min(1),
+  /** Origin and path only. */
+  url: z.string().min(1),
+  kind: AgreementKind,
+  title: z.string(),
+  firstSavedAt: z.string().datetime(),
+  lastSavedAt: z.string().datetime(),
+  latestVersionId: z.string().min(1),
+  versionCount: z.number().int().positive(),
+});
+export type SavedAgreement = z.infer<typeof SavedAgreement>;
+
+/** The text of an agreement as it was when saved, with the verified findings of that analysis. */
+export const SavedVersion = z.object({
+  id: z.string().min(1),
+  agreementId: z.string().min(1),
+  savedAt: z.string().datetime(),
+  documentHash: z.string().min(1),
+  title: z.string(),
+  url: z.string().min(1),
+  kind: AgreementKind,
+  source: z.enum(['page', 'modal', 'linked']),
+  text: z.string(),
+  sections: z.array(Section),
+  completeness: z.number().min(0).max(1),
+  completenessReasons: z.array(CompletenessReason),
+  /** Verified findings only. Empty when no AI ran. */
+  findings: z.array(ClauseFinding),
+  analysis: z.enum(['ai', 'limited']),
+  extractedAt: z.string().datetime(),
+});
+export type SavedVersion = z.infer<typeof SavedVersion>;
+
+export const ConsentChoice = z.enum(['accepted', 'rejected', 'customized', 'unknown']);
+export type ConsentChoice = z.infer<typeof ConsentChoice>;
+
+/**
+ * A note of a consent choice. Observed clicks and what the user entered only, never inferred.
+ * A record is a note, not legal proof.
+ */
+export const ConsentRecord = z.object({
+  id: z.string().min(1),
+  domain: z.string().min(1),
+  recordedAt: z.string().datetime(),
+  subject: z.enum(['cookies', 'agreement']),
+  choice: ConsentChoice,
+  provenance: EvidenceType,
+  note: z.string().max(500).optional(),
+  /** Label of the control clicked, for observed clicks. */
+  controlLabel: z.string().max(80).optional(),
+  agreementId: z.string().optional(),
+  versionId: z.string().optional(),
+});
+export type ConsentRecord = z.infer<typeof ConsentRecord>;
+
+/** The Export JSON file. Holds saved data only: no keys, no settings. */
+export const GraveyardExport = z.object({
+  format: z.literal('specter-graveyard'),
+  version: z.literal(1),
+  exportedAt: z.string().datetime(),
+  agreements: z.array(SavedAgreement),
+  versions: z.array(SavedVersion),
+  consents: z.array(ConsentRecord),
+});
+export type GraveyardExport = z.infer<typeof GraveyardExport>;
