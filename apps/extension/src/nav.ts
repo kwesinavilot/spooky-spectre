@@ -13,6 +13,13 @@ export async function openGraveyard(agreementId?: string): Promise<void> {
   await chrome.tabs.create({ url: chrome.runtime.getURL(`graveyard.html${hash}`) });
 }
 
+/** Help and utility pages (Spec 12): `help`, `terms`, `privacy`, `disclaimer`, `whats-new`, or `article/<slug>`. */
+export type HelpRoute = 'help' | 'terms' | 'privacy' | 'disclaimer' | 'whats-new' | `article/${string}`;
+
+export async function openHelp(route: HelpRoute = 'help'): Promise<void> {
+  await chrome.tabs.create({ url: chrome.runtime.getURL(`help.html#${route}`) });
+}
+
 /** Opens the Graveyard's Changes view for one agreement, optionally on two versions (Spec 9 R2). */
 export async function openChanges(agreementId: string, a?: string, b?: string): Promise<void> {
   const parts = [`changes=${encodeURIComponent(agreementId)}`];

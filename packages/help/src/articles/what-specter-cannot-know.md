@@ -1,0 +1,5 @@
+- **Agreements it did not read.** Text in PDFs, in frames from other sites, behind a login, or on pages that had not loaded. It says "Partial coverage" when it knows something is missing.
+- **What you agreed to elsewhere.** It remembers only what you saved or what it observed and you chose to save.
+- **What a clause means for you legally.** That depends on where you live.
+- **Whether a company follows its own terms.**
+- **Whether a site is trustworthy.** A quiet page is not proof a site is fine, and a highlight is not proof it is harmful.

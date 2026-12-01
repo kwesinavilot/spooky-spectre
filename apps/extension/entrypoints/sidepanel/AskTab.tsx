@@ -9,6 +9,7 @@ import { getPrefs, TOKEN_BUDGET_DEFAULT } from '../../src/prefs';
 import { useFindings } from '../../src/findingsStore';
 import { ASK_MESSAGE, type AnalysisFailure } from '../../src/labels';
 import { showExcerptOnPage } from '../../src/showOnPage';
+import { CoachMark } from '../../src/ui/CoachMark';
 import { CHANGE_QUESTION, changeSections, isChangeQuestion } from '../../src/versions';
 import { useSettings } from '../../src/store/settings';
 import { useSidePanel } from '../../src/store/sidepanel';
@@ -220,6 +221,7 @@ export function AskTab() {
         <h3 className="text-h3 font-semibold">Ask Specter</h3>
         <Chip variant="ok">Connected</Chip>
       </div>
+      {turns.length === 0 ? <CoachMark id="ask-cite" /> : null}
       <p className="truncate text-small text-muted">{doc.title || 'Untitled agreement'}</p>
 
       {turns.map((turn) => (
@@ -270,7 +272,7 @@ export function AskTab() {
                             type="button"
                             aria-expanded={open}
                             onClick={() => void openCitation(turn.id, s, open)}
-                            className="min-h-[44px] rounded-full border border-ghost px-3 text-small text-ghost"
+                            className="min-h-[44px] rounded-full border border-ghost px-3 text-small text-ghost focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ghost"
                           >
                             § {s.heading || 'Introduction'}
                           </button>
@@ -323,7 +325,7 @@ export function AskTab() {
           type="text"
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
-          className="min-h-[44px] w-full rounded-[12px] border border-line bg-inset px-3 text-body text-fg"
+          className="min-h-[44px] w-full rounded-[12px] border border-line bg-inset px-3 text-body text-fg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ghost"
         />
 
         {draft.trim() ? (

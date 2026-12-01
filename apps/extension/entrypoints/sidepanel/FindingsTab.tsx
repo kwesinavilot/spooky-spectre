@@ -3,8 +3,9 @@ import type { ClauseFinding, ExtractedDocument, SavePlan } from '@specter/core';
 import { Button, Card, Chip, InsetCard, SourceQuote } from '@specter/ui';
 import { sortFindings, useFindings, type AnalysisMode, type ImpactFilter } from '../../src/findingsStore';
 import { saveSnapshot } from '../../src/graveyard';
-import { openChanges, openGraveyard } from '../../src/nav';
+import { openChanges, openGraveyard, openHelp } from '../../src/nav';
 import { ConsentForm } from '../../src/ui/ConsentForm';
+import { CoachMark } from '../../src/ui/CoachMark';
 import { Resurrection } from '../../src/ui/Resurrection';
 import type { PreviousVersion } from '../../src/versions';
 import { ANALYSIS_MESSAGE, CATEGORY_LABEL, coverageLabel } from '../../src/labels';
@@ -83,6 +84,7 @@ export function FindingsTab() {
 
       {mode === 'ai' ? (
         <>
+          {live.length > 0 ? <CoachMark id="findings-show" /> : null}
           <div role="group" aria-label="Filter by impact" className="flex flex-wrap gap-2">
             {FILTERS.map((f) => (
               <button
@@ -91,7 +93,7 @@ export function FindingsTab() {
                 aria-pressed={filter === f.id}
                 onClick={() => setFilter(f.id)}
                 className={
-                  'min-h-[44px] rounded-full border px-3 text-small font-semibold ' +
+                  'min-h-[44px] rounded-full border px-3 text-small font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ghost ' +
                   (filter === f.id ? 'border-ghost text-ghost' : 'border-line text-muted')
                 }
               >
@@ -136,7 +138,16 @@ export function FindingsTab() {
       ) : null}
 
       <InsetCard>
-        <p className="text-caption text-muted">Informational assistance, not legal advice.</p>
+        <p className="text-caption text-muted">
+          Informational assistance, not legal advice.{' '}
+          <button
+            type="button"
+            onClick={() => void openHelp('disclaimer')}
+            className="min-h-[44px] text-ghost underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-ghost"
+          >
+            Read the disclaimer
+          </button>
+        </p>
       </InsetCard>
     </div>
   );
@@ -197,7 +208,7 @@ function FindingCard({
         type="button"
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
-        className="mt-2 block min-h-[44px] w-full text-left text-h4 font-semibold text-fg"
+        className="mt-2 block min-h-[44px] w-full rounded-control text-left text-h4 font-semibold text-fg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ghost"
       >
         {finding.summary}
       </button>

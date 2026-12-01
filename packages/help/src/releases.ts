@@ -1,0 +1,30 @@
+/** Release notes, bundled with the extension (design steering §6F). Newest first. Nothing is fetched. */
+export interface Release {
+  version: string;
+  /** ISO date. */
+  date: string;
+  summary: string;
+  highlights: { title: string; text: string }[];
+}
+
+export const RELEASES: Release[] = [
+  {
+    version: '0.15.0',
+    date: '2026-10-31',
+    summary: 'The whole MVP in one place: find the clauses that matter, with the receipts, and remember what changed.',
+    highlights: [
+      { title: 'Contract Exorcist.', text: 'Plain-language findings, each tied to the exact words it comes from.' },
+      { title: 'Spectral Vision.', text: 'Highlights and ghosts on the page, in Immersive, Subtle or Quiet.' },
+      { title: 'Ask Specter.', text: 'A conversation about the agreement, with citations, or an honest "the terms do not say".' },
+      { title: 'The Graveyard.', text: 'Save snapshots and consent records on your device, then compare versions.' },
+      { title: 'Bring your own AI.', text: 'Optional keys, a preview before sending, and an on-device fallback.' },
+      { title: 'Help Center.', text: 'Guides, answers and these release notes, all bundled with the extension.' },
+    ],
+  },
+];
+
+export const COMING_LATER = [
+  'Reminders for trial end dates you enter yourself',
+  'Scheduled rechecks of saved policies, with your permission per site',
+  'PDF agreements and a light theme',
+];

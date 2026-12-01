@@ -29,6 +29,7 @@ import { openTab } from '../../src/nav';
 import { useSettings } from '../../src/store/settings';
 import { useSidePanel } from '../../src/store/sidepanel';
 import { PageExtras } from './PageExtras';
+import { CoachMark } from '../../src/ui/CoachMark';
 import { previousFor } from '../../src/versions';
 
 type View =
@@ -539,6 +540,8 @@ function Body(props: {
           </p>
         ) : null}
       </Card>
+
+      {found ? <CoachMark id="page-analyze" /> : null}
 
       {result.kinds.includes('cookie_banner') ? <CookieCard result={result} /> : null}
 

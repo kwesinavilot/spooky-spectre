@@ -13,10 +13,12 @@ import {
 } from '@specter/ui';
 import { DEFAULT_EXCLUDED_DOMAINS, shouldAnalyze } from '@specter/core';
 import { useSidePanel, type SidePanelTab } from '../../src/store/sidepanel';
-import { openTab } from '../../src/nav';
+import { openHelp, openTab } from '../../src/nav';
 import { getPrefs, setPrefs, type SpecterPrefs } from '../../src/prefs';
 import { sendToTab } from '../../src/messaging';
 import { DataSection } from '../../src/ui/DataSection';
+import { resetTips } from '../../src/tips';
+import { useMotionLevel } from '../../src/ui/motion';
 import { PageTab } from './PageTab';
 import { FindingsTab } from './FindingsTab';
 import { AskTab } from './AskTab';
@@ -42,6 +44,9 @@ export default function App() {
   const setTab = useSidePanel((s) => s.setTab);
   const openDrill = useSidePanel((s) => s.openDrill);
   const back = useSidePanel((s) => s.back);
+  const motion = useMotionLevel();
+  // 120 ms tab fade, none under Quiet or reduced motion, none until the setting is known.
+  const fade = motion && motion !== 'quiet' ? 'sv-tab-in' : '';
 
   // "Open in Specter" on the page asks the panel to show the Findings tab.
   useEffect(() => {
@@ -62,7 +67,7 @@ export default function App() {
   return (
     <div className="flex h-screen flex-col bg-bg text-fg">
       {drill ? (
-        <DrillIn title={drill === 'settings' ? 'Settings' : 'AI connectivity'} onBack={back}>
+        <DrillIn title={drill === 'settings' ? 'Settings' : 'AI connectivity'} onBack={back} animate={fade !== ''}>
           {drill === 'settings' ? <SettingsBody /> : <AiConnectivity />}
         </DrillIn>
       ) : (
@@ -80,13 +85,13 @@ export default function App() {
         />
       )}
       <main className="flex-1 overflow-y-auto p-4" hidden={drill !== null}>
-        <section hidden={tab !== 'page'} aria-label="Page">
+        <section hidden={tab !== 'page'} aria-label="Page" className={fade}>
           <PageTab />
         </section>
-        <section hidden={tab !== 'findings'} aria-label="Findings">
+        <section hidden={tab !== 'findings'} aria-label="Findings" className={fade}>
           <FindingsTab />
         </section>
-        <section hidden={tab !== 'ask'} aria-label="Ask">
+        <section hidden={tab !== 'ask'} aria-label="Ask" className={fade}>
           <AskTab />
         </section>
       </main>
@@ -95,7 +100,17 @@ export default function App() {
   );
 }
 
-function DrillIn({ title, onBack, children }: { title: string; onBack: () => void; children: ReactNode }) {
+function DrillIn({
+  title,
+  onBack,
+  animate,
+  children,
+}: {
+  title: string;
+  onBack: () => void;
+  animate: boolean;
+  children: ReactNode;
+}) {
   const wrap = useRef<HTMLDivElement>(null);
   // Drill-in screens move focus to the screen heading (design steering section 9).
   useEffect(() => {
@@ -108,7 +123,7 @@ function DrillIn({ title, onBack, children }: { title: string; onBack: () => voi
       <div ref={wrap}>
         <PanelHeader title={title} onBack={onBack} />
       </div>
-      <div className="flex-1 overflow-y-auto p-4">{children}</div>
+      <div className={`flex-1 overflow-y-auto p-4 ${animate ? 'sv-drill-in' : ''}`}>{children}</div>
     </>
   );
 }
@@ -147,6 +162,7 @@ function SettingsBody() {
   const [tabInfo, setTabInfo] = useState<{ id: number; host: string | null } | null>(null);
   const [draft, setDraft] = useState('');
   const [error, setError] = useState<string | null>(null);
+  const [tipsReset, setTipsReset] = useState(false);
 
   useEffect(() => {
     void getPrefs().then(setLocal);
@@ -350,6 +366,42 @@ function SettingsBody() {
           Open Options
         </Button>
       </Card>
+
+      <nav aria-label="About Specter" className="pt-1">
+        <ul className="flex flex-wrap gap-x-4">
+          {(
+            [
+              ['whats-new', "What's new"],
+              ['privacy', 'Privacy'],
+              ['help', 'Help'],
+              ['disclaimer', 'Disclaimer'],
+            ] as const
+          ).map(([route, label]) => (
+            <li key={route}>
+              <button
+                type="button"
+                onClick={() => void openHelp(route)}
+                className="min-h-[44px] text-small text-ghost underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-ghost"
+              >
+                {label}
+              </button>
+            </li>
+          ))}
+        </ul>
+        <p className="text-caption text-muted">Version {chrome.runtime.getManifest().version}</p>
+        <button
+          type="button"
+          onClick={() => void resetTips().then(() => setTipsReset(true))}
+          className="min-h-[44px] text-small text-ghost underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-ghost"
+        >
+          Show tips again
+        </button>
+        {tipsReset ? (
+          <p className="text-caption text-fg" role="status">
+            Tips will show again.
+          </p>
+        ) : null}
+      </nav>
     </div>
   );
 }
