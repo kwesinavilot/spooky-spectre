@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import { ASK_HISTORY_TURNS, askDocument, ProviderError, type AskTurn } from '@specter/ai';
 import { retrieveForTurn, type PriorTurn, type RetrievedSection } from '@specter/core';
 import { Button, Card, Chip, InsetCard } from '@specter/ui';
@@ -9,6 +9,7 @@ import { getPrefs, TOKEN_BUDGET_DEFAULT } from '../../src/prefs';
 import { useFindings } from '../../src/findingsStore';
 import { ASK_MESSAGE, type AnalysisFailure } from '../../src/labels';
 import { showExcerptOnPage } from '../../src/showOnPage';
+import { CHANGE_QUESTION, changeSections, isChangeQuestion } from '../../src/versions';
 import { useSettings } from '../../src/store/settings';
 import { useSidePanel } from '../../src/store/sidepanel';
 
@@ -45,6 +46,7 @@ export function AskTab() {
   const provider = PROVIDERS.find((p) => p.id === storedProvider) ?? null;
   const docKey = doc?.documentHash ?? null;
   const tabId = useFindings((s) => s.tabId);
+  const previous = useFindings((s) => s.previous);
   const askDraft = useSidePanel((s) => s.askDraft);
   const [sourceNotice, setSourceNotice] = useState<string | null>(null);
 
@@ -79,6 +81,11 @@ export function AskTab() {
       return;
     }
     setOpenSource(key);
+    // A passage from the saved version is not on the page any more.
+    if (s.id.startsWith('was:')) {
+      setSourceNotice('This passage is from the version you saved. It is not on the page now.');
+      return;
+    }
     const result = await showExcerptOnPage(s, tabId);
     if (result !== 'found') setSourceNotice("Live highlighting isn't available. Showing the saved passage.");
   };
@@ -101,15 +108,30 @@ export function AskTab() {
   // Follow-ups from the latest answer, else the starters. Never a question already asked.
   const asked = new Set(turns.map((t) => t.question.toLowerCase()));
   const latest = answered[answered.length - 1];
-  const suggestions = (latest?.followUps?.length ? latest.followUps : SUGGESTIONS).filter(
+  const starters = previous ? [CHANGE_QUESTION, ...SUGGESTIONS] : SUGGESTIONS;
+  const suggestions = (latest?.followUps?.length ? latest.followUps : starters).filter(
     (s) => !asked.has(s.toLowerCase()),
   );
 
-  // What would be sent for the question being typed. Computed on this device only.
-  const plan = useMemo(
-    () => (doc && draft.trim() ? retrieveForTurn(doc, draft, prior, maxChars) : []),
-    [doc, draft, maxChars, prior],
+  /**
+   * Sections for one question. A question about change also gets the saved and current passages of each
+   * changed section (Spec 9 R6), first, within the same budget.
+   */
+  const sectionsFor = useCallback(
+    (q: string): RetrievedSection[] => {
+      if (!doc) return [];
+      if (!previous || !isChangeQuestion(q)) return retrieveForTurn(doc, q, prior, maxChars);
+      const changed = changeSections(previous, maxChars);
+      const used = changed.reduce((n, s) => n + s.text.length, 0);
+      const covered = new Set(changed.map((s) => s.id.replace(/^(was|now):/, '')));
+      const rest = used < maxChars ? retrieveForTurn(doc, q, prior, maxChars - used).filter((s) => !covered.has(s.id)) : [];
+      return [...changed, ...rest];
+    },
+    [doc, previous, prior, maxChars],
   );
+
+  // What would be sent for the question being typed. Computed on this device only.
+  const plan = useMemo(() => (draft.trim() ? sectionsFor(draft) : []), [draft, sectionsFor]);
   const planChars = plan.reduce((n, s) => n + s.text.length, 0);
 
   const setTurn = (id: number, patch: Partial<Turn>) =>
@@ -119,7 +141,7 @@ export function AskTab() {
     const q = question.trim();
     if (!doc || !q || busy) return;
     // No matching section is allowed: the answer can then only be "The terms do not say." plus background.
-    const sections = retrieveForTurn(doc, q, prior, maxChars);
+    const sections = sectionsFor(q);
     const sentHistory = history;
 
     const id = nextId++;

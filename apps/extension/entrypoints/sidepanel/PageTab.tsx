@@ -29,6 +29,7 @@ import { openTab } from '../../src/nav';
 import { useSettings } from '../../src/store/settings';
 import { useSidePanel } from '../../src/store/sidepanel';
 import { PageExtras } from './PageExtras';
+import { previousFor } from '../../src/versions';
 
 type View =
   | { kind: 'loading' }
@@ -257,6 +258,10 @@ export function PageTab() {
     abort.current = null;
     current.current = null;
     useFindings.getState().publish(run.snapshot);
+    // Revisit (Spec 9 R5.1): a saved, different version of this agreement brings the old clause back.
+    void previousFor(doc).then((previous) => {
+      if (useFindings.getState().doc?.documentHash === doc.documentHash) useFindings.getState().setPrevious(previous);
+    });
     // Markers for every verified finding appear on the page by themselves (Spec 6 task 7).
     if (tab) {
       void sendToTab(tab.id, { type: 'show-marks', items: markItemsFor(run.snapshot.findings, doc) });

@@ -23,11 +23,12 @@ import {
 } from '../../src/graveyard';
 import { sortFindings } from '../../src/findingsStore';
 import { CATEGORY_LABEL, coverageLabel, KIND_LABEL } from '../../src/labels';
-import { agreementFromHash, openTab } from '../../src/nav';
+import { agreementFromHash, changesFromHash, openTab } from '../../src/nav';
+import { ChangesView, type ChangesTarget } from '../../src/ui/ChangesView';
 import { ConsentForm } from '../../src/ui/ConsentForm';
 import { DataSection } from '../../src/ui/DataSection';
 
-type View = 'agreements' | 'consents' | 'data';
+type View = 'agreements' | 'consents' | 'changes' | 'data';
 
 const IMPACT: Record<ClauseFinding['concern'], { label: string; chip: 'high' | 'medium' | 'neutral'; card: 'high' | 'medium' | 'default' }> = {
   high: { label: 'High impact', chip: 'high', card: 'high' },
@@ -50,8 +51,9 @@ function dayTime(iso: string): string {
  * It shows only what was saved; it never implies knowledge of choices made elsewhere.
  */
 export default function App() {
-  const [view, setView] = useState<View>('agreements');
+  const [view, setView] = useState<View>(() => (changesFromHash(location.hash) ? 'changes' : 'agreements'));
   const [openId, setOpenId] = useState<string | null>(() => agreementFromHash(location.hash));
+  const [changes, setChanges] = useState<ChangesTarget | null>(() => changesFromHash(location.hash));
   const [agreements, setAgreements] = useState<SavedAgreement[]>([]);
   const [latest, setLatest] = useState<SavedVersion[]>([]);
   const [consents, setConsents] = useState<ConsentRecord[]>([]);
@@ -73,6 +75,12 @@ export default function App() {
     void load();
     const stop = onGraveyardChanged(() => void load());
     const onHash = () => {
+      const target = changesFromHash(location.hash);
+      if (target) {
+        setView('changes');
+        setChanges(target);
+        return;
+      }
       const id = agreementFromHash(location.hash);
       if (id) {
         setView('agreements');
@@ -99,7 +107,19 @@ export default function App() {
   const go = (next: View) => {
     setView(next);
     setQuery('');
+    setChanges(null);
     open(null);
+  };
+
+  const compare = (t: ChangesTarget | null) => {
+    setView('changes');
+    setQuery('');
+    setOpenId(null);
+    setChanges(t);
+    const hash = t
+      ? `#changes=${encodeURIComponent(t.agreementId)}${t.a && t.b ? `&a=${encodeURIComponent(t.a)}&b=${encodeURIComponent(t.b)}` : ''}`
+      : '';
+    history.replaceState(null, '', hash || location.pathname);
   };
 
   return (
@@ -113,7 +133,7 @@ export default function App() {
             <NavItem active={view === 'consents'} onClick={() => go('consents')} count={consents.length}>
               Consent history
             </NavItem>
-            <NavItem disabled chip="Next">
+            <NavItem active={view === 'changes'} onClick={() => go('changes')} count={agreements.filter((a) => a.versionCount >= 2).length}>
               Changes
             </NavItem>
             <NavItem disabled chip="Later">
@@ -129,7 +149,7 @@ export default function App() {
         </nav>
 
         <div className="min-w-0 flex-1 space-y-4">
-          {view !== 'data' ? (
+          {view !== 'data' && !(view === 'changes' && changes) ? (
             <SearchField
               label="Search saved agreements and consent records"
               placeholder="Search saved agreements and consent records"
@@ -158,10 +178,17 @@ export default function App() {
             />
           ) : view === 'agreements' ? (
             openId ? (
-              <AgreementDetail id={openId} agreements={agreements} onBack={() => open(null)} />
+              <AgreementDetail
+                id={openId}
+                agreements={agreements}
+                onBack={() => open(null)}
+                onCompare={(id) => compare({ agreementId: id, a: null, b: null })}
+              />
             ) : (
-              <AgreementList agreements={agreements} onOpen={open} />
+              <AgreementList agreements={agreements} onOpen={open} onCompare={(id) => compare({ agreementId: id, a: null, b: null })} />
             )
+          ) : view === 'changes' ? (
+            <ChangesView agreements={agreements} target={changes} onTarget={compare} />
           ) : view === 'consents' ? (
             <ConsentHistory consents={consents} agreements={agreements} onOpen={(id) => { setView('agreements'); open(id); }} />
           ) : (
@@ -213,7 +240,15 @@ function NavItem({
 
 /* ---------------------------------------------------------------- agreements */
 
-function AgreementList({ agreements, onOpen }: { agreements: SavedAgreement[]; onOpen: (id: string) => void }) {
+function AgreementList({
+  agreements,
+  onOpen,
+  onCompare,
+}: {
+  agreements: SavedAgreement[];
+  onOpen: (id: string) => void;
+  onCompare: (id: string) => void;
+}) {
   if (agreements.length === 0) {
     return (
       <Card>
@@ -232,7 +267,7 @@ function AgreementList({ agreements, onOpen }: { agreements: SavedAgreement[]; o
       <ul className="space-y-3">
         {agreements.map((a) => (
           <li key={a.id}>
-            <AgreementRow agreement={a} onOpen={() => onOpen(a.id)} />
+            <AgreementRow agreement={a} onOpen={() => onOpen(a.id)} onCompare={() => onCompare(a.id)} />
           </li>
         ))}
       </ul>
@@ -240,7 +275,15 @@ function AgreementList({ agreements, onOpen }: { agreements: SavedAgreement[]; o
   );
 }
 
-function AgreementRow({ agreement: a, onOpen }: { agreement: SavedAgreement; onOpen: () => void }) {
+function AgreementRow({
+  agreement: a,
+  onOpen,
+  onCompare,
+}: {
+  agreement: SavedAgreement;
+  onOpen: () => void;
+  onCompare: () => void;
+}) {
   const [confirm, setConfirm] = useState(false);
   return (
     <Card>
@@ -256,6 +299,11 @@ function AgreementRow({ agreement: a, onOpen }: { agreement: SavedAgreement; onO
           <Button variant="secondary" onClick={onOpen}>
             Open
           </Button>
+          {a.versionCount >= 2 ? (
+            <Button variant="quiet" onClick={onCompare}>
+              Compare
+            </Button>
+          ) : null}
           {!confirm ? (
             <Button variant="quiet" onClick={() => setConfirm(true)}>
               Delete
@@ -283,7 +331,17 @@ function AgreementRow({ agreement: a, onOpen }: { agreement: SavedAgreement; onO
   );
 }
 
-function AgreementDetail({ id, agreements, onBack }: { id: string; agreements: SavedAgreement[]; onBack: () => void }) {
+function AgreementDetail({
+  id,
+  agreements,
+  onBack,
+  onCompare,
+}: {
+  id: string;
+  agreements: SavedAgreement[];
+  onBack: () => void;
+  onCompare: (id: string) => void;
+}) {
   const agreement = agreements.find((a) => a.id === id) ?? null;
   const [versions, setVersions] = useState<SavedVersion[]>([]);
   const [chosen, setChosen] = useState<string | null>(null);
@@ -358,7 +416,9 @@ function AgreementDetail({ id, agreements, onBack }: { id: string; agreements: S
                 </label>
               ))}
             </div>
-            <p className="mt-2 text-caption text-muted">Comparing two versions arrives with the next update.</p>
+            <Button className="mt-3" variant="secondary" onClick={() => onCompare(agreement.id)}>
+              Compare versions
+            </Button>
           </fieldset>
         </Card>
       ) : null}

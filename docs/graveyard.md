@@ -51,7 +51,8 @@ agreement keeps its consent records and removes their link.
 | Shared screens | `src/ui/ConsentForm.tsx`, `src/ui/DataSection.tsx`, `src/ui/ConfirmDialog.tsx` |
 | Pages | `entrypoints/graveyard/App.tsx`, `entrypoints/sidepanel/FindingsTab.tsx` (`SaveSnapshot`), `PageExtras.tsx` |
 
+Compare, Recheck, Changes and Resurrection are described in [Version comparison](versions.md).
+
 ## Not yet
 
-Compare, Recheck, Changes and Resurrection are Spec 9. Asking questions across saved agreements with AI,
-and importing an export file, are later.
+Asking questions across all saved agreements with AI, and importing an export file, are later.

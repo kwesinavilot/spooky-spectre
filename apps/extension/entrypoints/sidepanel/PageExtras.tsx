@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
-import { consentLabel, domainOf, type SavedAgreement } from '@specter/core';
+import { addressOf, consentLabel, domainOf, type SavedAgreement, type SavedVersion } from '@specter/core';
 import { Button, Card, Chip } from '@specter/ui';
 import { addConsent, agreementsForDomain, onGraveyardChanged } from '../../src/graveyard';
 import { sendMessage, type PendingConsent, type SpecterMessage } from '../../src/messaging';
-import { openGraveyard } from '../../src/nav';
-import { KIND_LABEL } from '../../src/labels';
+import { openChanges, openGraveyard } from '../../src/nav';
+import { FAILURE_MESSAGE, KIND_LABEL } from '../../src/labels';
+import { Resurrection } from '../../src/ui/Resurrection';
+import { recheck, type PreviousVersion } from '../../src/versions';
 
 const SHOWN_SAVED = 2;
 
@@ -21,6 +23,9 @@ export function PageExtras({ tabId, url }: { tabId: number; url: string }) {
   const [pending, setPending] = useState<PendingConsent | null>(null);
   const [saved, setSaved] = useState<SavedAgreement[]>([]);
   const [done, setDone] = useState<string | null>(null);
+  const [checking, setChecking] = useState<string | null>(null);
+  const [recheckNote, setRecheckNote] = useState<string | null>(null);
+  const [rechecked, setRechecked] = useState<{ previous: PreviousVersion; after: SavedVersion } | null>(null);
 
   const loadPending = useCallback(async () => {
     const reply = await sendMessage({ type: 'get-pending-consent', tabId });
@@ -33,6 +38,8 @@ export function PageExtras({ tabId, url }: { tabId: number; url: string }) {
 
   useEffect(() => {
     setDone(null);
+    setRecheckNote(null);
+    setRechecked(null);
     void loadPending();
     void loadSaved();
     const listener = (raw: unknown) => {
@@ -51,6 +58,24 @@ export function PageExtras({ tabId, url }: { tabId: number; url: string }) {
   const dismiss = async () => {
     await sendMessage({ type: 'clear-pending-consent', tabId });
     setPending(null);
+  };
+
+  /** Recheck (Spec 9 R4): manual only. Same text says so; a new text is saved and shown. */
+  const runRecheck = async (a: SavedAgreement) => {
+    setChecking(a.id);
+    setRecheckNote(null);
+    setRechecked(null);
+    try {
+      const result = await recheck(a, tabId, url);
+      if (result.status === 'unchanged') setRecheckNote('No changes in the text.');
+      else if (result.status === 'changed') {
+        setRecheckNote('The text changed. Specter saved it as a new version.');
+        setRechecked({ previous: result.previous, after: result.after });
+      } else if (result.status === 'other_page') setRecheckNote('Open the saved page to recheck it.');
+      else setRecheckNote(FAILURE_MESSAGE[result.reason]);
+    } finally {
+      setChecking(null);
+    }
   };
 
   const keep = async (p: PendingConsent) => {
@@ -97,7 +122,7 @@ export function PageExtras({ tabId, url }: { tabId: number; url: string }) {
           <h4 className="text-h4 font-semibold">Saved from this site</h4>
           <ul className="mt-2 space-y-2">
             {saved.map((a) => (
-              <li key={a.id} className="flex items-center justify-between gap-2">
+              <li key={a.id} className="flex flex-wrap items-center justify-between gap-2">
                 <span className="min-w-0">
                   <span className="block truncate text-body text-fg">{a.title || KIND_LABEL[a.kind]}</span>
                   <span className="block text-caption text-muted">
@@ -105,13 +130,35 @@ export function PageExtras({ tabId, url }: { tabId: number; url: string }) {
                     {a.versionCount > 1 ? ` · ${a.versionCount} versions` : ''}
                   </span>
                 </span>
-                <Button variant="quiet" onClick={() => void openGraveyard(a.id)}>
-                  Open
-                </Button>
+                <span className="flex gap-2">
+                  {a.url === addressOf(url) ? (
+                    <Button variant="secondary" onClick={() => void runRecheck(a)} disabled={checking !== null}>
+                      {checking === a.id ? 'Checking' : 'Recheck'}
+                    </Button>
+                  ) : null}
+                  <Button variant="quiet" onClick={() => void openGraveyard(a.id)}>
+                    Open
+                  </Button>
+                </span>
               </li>
             ))}
           </ul>
+          {recheckNote ? (
+            <p className="mt-2 text-small text-fg" role="status">
+              {recheckNote}
+            </p>
+          ) : null}
         </Card>
+      ) : null}
+
+      {rechecked ? (
+        <Resurrection
+          previous={rechecked.previous}
+          nowLabel="Now · rechecked today"
+          onCompare={() =>
+            void openChanges(rechecked.previous.agreement.id, rechecked.previous.before.id, rechecked.after.id)
+          }
+        />
       ) : null}
     </>
   );

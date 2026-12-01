@@ -3,8 +3,10 @@ import type { ClauseFinding, ExtractedDocument, SavePlan } from '@specter/core';
 import { Button, Card, Chip, InsetCard, SourceQuote } from '@specter/ui';
 import { sortFindings, useFindings, type AnalysisMode, type ImpactFilter } from '../../src/findingsStore';
 import { saveSnapshot } from '../../src/graveyard';
-import { openGraveyard } from '../../src/nav';
+import { openChanges, openGraveyard } from '../../src/nav';
 import { ConsentForm } from '../../src/ui/ConsentForm';
+import { Resurrection } from '../../src/ui/Resurrection';
+import type { PreviousVersion } from '../../src/versions';
 import { ANALYSIS_MESSAGE, CATEGORY_LABEL, coverageLabel } from '../../src/labels';
 import { showOnPage, type ShowResult } from '../../src/showOnPage';
 import { useSidePanel } from '../../src/store/sidepanel';
@@ -36,7 +38,7 @@ const FILTERS: { id: ImpactFilter; label: string }[] = [
  * what Specter could read.
  */
 export function FindingsTab() {
-  const { doc, tabId, mode, failure, findings, rejected, candidateCount, filter, dismissed, setFilter, dismiss } =
+  const { doc, tabId, mode, failure, findings, rejected, candidateCount, filter, dismissed, setFilter, dismiss, previous } =
     useFindings();
   const [notice, setNotice] = useState<string | null>(null);
 
@@ -64,8 +66,16 @@ export function FindingsTab() {
           {mode === 'limited' ? <Chip>Limited · on-device only</Chip> : null}
         </div>
         <h3 className="text-h3 font-semibold">{doc.title || 'Untitled agreement'}</h3>
-        <SaveSnapshot key={doc.documentHash} doc={doc} findings={findings} mode={mode} />
+        <SaveSnapshot key={doc.documentHash} doc={doc} findings={findings} mode={mode} previous={previous} />
       </Card>
+
+      {previous ? (
+        <Resurrection
+          previous={previous}
+          nowLabel="Now · on this page"
+          compareHint="Save snapshot to keep this version, then compare the two in the Graveyard."
+        />
+      ) : null}
 
       {mode === 'limited' ? (
         <LimitedCard failure={failure} candidateCount={candidateCount} />
@@ -236,7 +246,18 @@ const SAVE_MESSAGE: Record<SavePlan['status'], string> = {
  * Save snapshot (Spec 8 R1). Nothing about the agreement is stored until this is pressed. After saving,
  * the user can open it in the Graveyard and record what they chose.
  */
-function SaveSnapshot({ doc, findings, mode }: { doc: ExtractedDocument; findings: ClauseFinding[]; mode: AnalysisMode }) {
+function SaveSnapshot({
+  doc,
+  findings,
+  mode,
+  previous,
+}: {
+  doc: ExtractedDocument;
+  findings: ClauseFinding[];
+  mode: AnalysisMode;
+  /** A saved, different version: after saving, the two can be compared (Spec 9). */
+  previous: PreviousVersion | null;
+}) {
   const [busy, setBusy] = useState(false);
   const [plan, setPlan] = useState<SavePlan | null>(null);
   const [error, setError] = useState(false);
@@ -274,6 +295,11 @@ function SaveSnapshot({ doc, findings, mode }: { doc: ExtractedDocument; finding
             {SAVE_MESSAGE[plan.status]}
           </p>
           <div className="mt-2 flex flex-wrap gap-2">
+            {previous && plan.status === 'saved' && !plan.firstSave ? (
+              <Button onClick={() => void openChanges(plan.agreement.id, previous.before.id, plan.version.id)}>
+                Compare versions
+              </Button>
+            ) : null}
             <Button variant="secondary" onClick={() => void openGraveyard(plan.agreement.id)}>
               View
             </Button>

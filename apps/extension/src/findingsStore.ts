@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import type { ClauseFinding, ExtractedDocument } from '@specter/core';
 import type { AnalysisFailure } from './labels';
+import type { PreviousVersion } from './versions';
 
 export type ImpactFilter = 'all' | 'high' | 'medium' | 'low';
 /**
@@ -25,7 +26,10 @@ export interface FindingsSnapshot {
 export interface FindingsState extends FindingsSnapshot {
   filter: ImpactFilter;
   dismissed: string[];
+  /** A saved, different version of the analyzed agreement (Spec 9), found after the analysis. */
+  previous: PreviousVersion | null;
   publish: (snapshot: FindingsSnapshot) => void;
+  setPrevious: (previous: PreviousVersion | null) => void;
   setFilter: (filter: ImpactFilter) => void;
   dismiss: (id: string) => void;
   clear: () => void;
@@ -47,10 +51,12 @@ export const useFindings = create<FindingsState>((set) => ({
   ...EMPTY,
   filter: 'all',
   dismissed: [],
-  publish: (snapshot) => set({ ...snapshot, dismissed: [] }),
+  previous: null,
+  publish: (snapshot) => set({ ...snapshot, dismissed: [], previous: null }),
+  setPrevious: (previous) => set({ previous }),
   setFilter: (filter) => set({ filter }),
   dismiss: (id) => set((s) => ({ dismissed: [...s.dismissed, id] })),
-  clear: () => set({ ...EMPTY, dismissed: [] }),
+  clear: () => set({ ...EMPTY, dismissed: [], previous: null }),
 }));
 
 const ORDER: Record<ClauseFinding['concern'], number> = { high: 0, medium: 1, low: 2 };

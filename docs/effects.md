@@ -27,7 +27,7 @@ when a verified, high-impact clause meets a user who is about to agree to it.
 | Haunting | High or medium finding, "Show on page": a soft pulse ring, then a static outline |
 | Spectral pointer | Guides to a clause that is off-screen |
 | Possession | Verified high-impact finding at the moment of agreement (below) |
-| Resurrection | A saved agreement changed: the old clause rises beside the new one |
+| Resurrection | A saved agreement changed: the old clause rises beside the new one, in the side panel and the Graveyard's Changes view (see [Version comparison](versions.md)) |
 
 ## Possession
 

@@ -103,6 +103,10 @@ export async function listVersions(agreementId: string): Promise<SavedVersion[]>
   return rows.sort((a, b) => b.savedAt.localeCompare(a.savedAt));
 }
 
+export async function getVersion(id: string): Promise<SavedVersion | null> {
+  return (await db.savedVersions.get(id)) ?? null;
+}
+
 /** The latest version of every agreement, for search. */
 export async function latestVersions(agreements: SavedAgreement[]): Promise<SavedVersion[]> {
   const rows = await db.savedVersions.bulkGet(agreements.map((a) => a.latestVersionId));

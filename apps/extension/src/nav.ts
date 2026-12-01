@@ -13,6 +13,28 @@ export async function openGraveyard(agreementId?: string): Promise<void> {
   await chrome.tabs.create({ url: chrome.runtime.getURL(`graveyard.html${hash}`) });
 }
 
+/** Opens the Graveyard's Changes view for one agreement, optionally on two versions (Spec 9 R2). */
+export async function openChanges(agreementId: string, a?: string, b?: string): Promise<void> {
+  const parts = [`changes=${encodeURIComponent(agreementId)}`];
+  if (a && b) parts.push(`a=${encodeURIComponent(a)}`, `b=${encodeURIComponent(b)}`);
+  await chrome.tabs.create({ url: chrome.runtime.getURL(`graveyard.html#${parts.join('&')}`) });
+}
+
+/** The Changes target in a Graveyard address: agreement and optional version pair. */
+export function changesFromHash(hash: string): { agreementId: string; a: string | null; b: string | null } | null {
+  const read = (name: string): string | null => {
+    const m = new RegExp(`(?:^#|&)${name}=([^&]+)`).exec(hash);
+    if (!m) return null;
+    try {
+      return decodeURIComponent(m[1]!);
+    } catch {
+      return null;
+    }
+  };
+  const agreementId = read('changes');
+  return agreementId ? { agreementId, a: read('a'), b: read('b') } : null;
+}
+
 /** The agreement id in a Graveyard address, or null. */
 export function agreementFromHash(hash: string): string | null {
   const m = /(?:^#|&)agreement=([^&]+)/.exec(hash);

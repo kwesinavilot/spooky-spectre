@@ -40,7 +40,8 @@ file). `[x]` is built and checked in the repository; the overlay has not been ch
   only the built-in list. Not yet checked in Chrome. _R6.2_
 - [x] 17 Data section: size used, Export JSON, Delete all with confirm. Built with Spec 8 (`src/ui/DataSection.tsx`
   in Settings, the Graveyard and Options). Not yet checked in Chrome. _R6.3_
-- [ ] 18 Resurrection. **Blocked by Spec 8 and Spec 9.** _R7_
+- [x] 18 Resurrection. Built with Spec 9 (`src/ui/Resurrection.tsx`, the Changes view). It appears in the side
+  panel and the Graveyard rather than on the web page. Not yet checked in Chrome. _R7_
 - [ ] 19 Chrome check on the Streamly demo for each effect level, reduced motion on and off. Recorded here by the
   user. **Still to do by the user.**
 
