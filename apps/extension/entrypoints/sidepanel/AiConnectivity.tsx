@@ -19,6 +19,9 @@ import {
 } from '../../src/prefs';
 import { useSettings } from '../../src/store/settings';
 
+/** Visible focus for the raw form controls on this screen (design steering §9). */
+const FOCUS = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ghost';
+
 const STATUS_VARIANT: Record<ConnectionStatus, 'ok' | 'high' | 'medium' | 'neutral'> = {
   idle: 'neutral',
   testing: 'neutral',
@@ -121,7 +124,7 @@ export function AiConnectivity() {
           id="ai-provider"
           value={provider}
           onChange={(e) => setProvider(e.target.value as ProviderId)}
-          className="mt-1 min-h-[44px] w-full rounded-[12px] border border-line bg-inset px-3 text-body text-fg"
+          className={`mt-1 min-h-[44px] w-full rounded-[12px] border border-line bg-inset px-3 text-body text-fg ${FOCUS}`}
         >
           {PROVIDERS.map((p) => (
             <option key={p.id} value={p.id}>
@@ -143,7 +146,7 @@ export function AiConnectivity() {
                   autoComplete="off"
                   value={keyInput}
                   onChange={(e) => setKeyInput(e.target.value)}
-                  className="mt-1 min-h-[44px] w-full rounded-[12px] border border-line bg-inset px-3 font-mono text-small text-fg"
+                  className={`mt-1 min-h-[44px] w-full rounded-[12px] border border-line bg-inset px-3 font-mono text-small text-fg ${FOCUS}`}
                 />
                 <p className="mt-1 text-caption text-muted">Stored only on this device. It is not shown again.</p>
               </>
@@ -193,7 +196,7 @@ export function AiConnectivity() {
               await setPrefs({ aiModel: e.target.value });
               setLocal(await getPrefs());
             }}
-            className="mt-1 min-h-[44px] w-full rounded-[12px] border border-line bg-inset px-3 font-mono text-small text-fg"
+            className={`mt-1 min-h-[44px] w-full rounded-[12px] border border-line bg-inset px-3 font-mono text-small text-fg ${FOCUS}`}
           >
             <option value="">Choose a model</option>
             {models.map((m) => (
@@ -235,7 +238,7 @@ export function AiConnectivity() {
               await setPrefs({ tokenBudget: Number(e.target.value) });
               setLocal(await getPrefs());
             }}
-            className="mt-2 w-full"
+            className={`mt-2 min-h-[44px] w-full accent-[#C7A7FF] ${FOCUS}`}
           />
           <p className="mt-1 text-caption text-muted">
             Caps how much agreement text leaves the device for one analysis or question. Longer agreements are cut

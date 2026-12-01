@@ -410,7 +410,13 @@ function AgreementDetail({
                     (v.id === chosen ? 'border-ghost text-fg ring-1 ring-inset ring-ghost' : 'border-line text-muted')
                   }
                 >
-                  <input type="radio" name="version" className="accent-[#C7A7FF]" checked={v.id === chosen} onChange={() => setChosen(v.id)} />
+                  <input
+                    type="radio"
+                    name="version"
+                    className="h-4 w-4 accent-[#C7A7FF] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ghost"
+                    checked={v.id === chosen}
+                    onChange={() => setChosen(v.id)}
+                  />
                   {i === 0 ? 'Latest · ' : ''}
                   {dayTime(v.savedAt)}
                 </label>

@@ -53,3 +53,22 @@
     animation: none;
   }
 }
+
+/* Side panel transitions (design steering §5 "UI transitions"): a tab's content fades in over 120 ms when
+   it is shown, a drill-in over 160 ms. The classes are only applied when the motion level allows it
+   (useMotionLevel), so Quiet and reduced motion jump without animation. Shown tabs restart the animation
+   because they come back from display: none. */
+@keyframes sv-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.sv-tab-in {
+  animation: sv-fade-in 120ms ease-out both;
+}
+.sv-drill-in {
+  animation: sv-fade-in 160ms ease-out both;
+}

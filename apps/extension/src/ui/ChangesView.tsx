@@ -8,7 +8,7 @@ import {
   type SavedVersion,
   type SectionChange,
 } from '@specter/core';
-import { Button, Card, Chip, DiffText, InsetCard } from '@specter/ui';
+import { Button, Card, Chip, DiffText, Icon, InsetCard } from '@specter/ui';
 import { PROVIDERS } from '../aiConnect';
 import { connectionFor } from '../analysisRunner';
 import { listVersions, onGraveyardChanged } from '../graveyard';
@@ -174,11 +174,11 @@ function Comparison({
         <p className="mt-1 font-mono text-small text-muted">{agreement.url}</p>
         <div className="mt-3 flex flex-wrap items-center gap-2">
           <Chip>A · {day(pair.a.savedAt)}</Chip>
-          <span aria-hidden="true" className="text-muted">
-            →
+          <span className="sr-only">compared with</span>
+          <span className="text-muted">
+            <Icon name="arrow" />
           </span>
           <Chip variant="ghost">B · {day(pair.b.savedAt)}</Chip>
-          <span className="sr-only">compared with</span>
           <Chip variant={comparison.counts.changed ? 'medium' : 'neutral'}>{comparison.counts.changed} changed</Chip>
           <Chip variant={comparison.counts.added ? 'ok' : 'neutral'}>{comparison.counts.added} added</Chip>
           <Chip variant={comparison.counts.removed ? 'high' : 'neutral'}>{comparison.counts.removed} removed</Chip>
@@ -311,7 +311,9 @@ function ExplainChanges({ changes, a, b }: { changes: SectionChange[]; a: SavedV
               characters, to {provider.label}. Nothing else is sent.
             </p>
             <details className="mt-2">
-              <summary className="min-h-[44px] cursor-pointer text-caption text-ghost">See what will be sent</summary>
+              <summary className="min-h-[44px] cursor-pointer text-caption text-ghost focus-visible:outline focus-visible:outline-2 focus-visible:outline-ghost">
+                See what will be sent
+              </summary>
               <ul className="mt-2 max-h-56 space-y-2 overflow-y-auto">
                 {passages.map((p) => (
                   <li key={p.id}>

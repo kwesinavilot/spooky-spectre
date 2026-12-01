@@ -29,7 +29,7 @@ import { useSettings } from '../../src/store/settings';
 import type { OnboardingState } from './App';
 
 function Headline({ children }: { children: ReactNode }) {
-  return <h1 className="font-display text-h1 font-semibold text-fg outline-none lg:text-[56px] lg:leading-[1.08]">{children}</h1>;
+  return <h1 className="font-display text-h1 font-semibold text-fg lg:text-[56px] lg:leading-[1.08]">{children}</h1>;
 }
 
 function Point({ icon, title, children }: { icon: IconName; title: string; children: ReactNode }) {

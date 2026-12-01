@@ -142,7 +142,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => setStep(TOTAL)}
-              className="min-h-[44px] text-body text-muted underline underline-offset-4 hover:text-fg"
+              className="min-h-[44px] text-body text-muted underline underline-offset-4 hover:text-fg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ghost"
             >
               Skip setup
             </button>
