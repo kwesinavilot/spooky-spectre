@@ -34,6 +34,13 @@ phishing investigation, multi-browser support, cloud sync and accounts.
 
 ## [Unreleased]
 
+### Changed
+- Terms and Privacy name the operator: "Specter, a part of Naviware", with "we" meaning Naviware. The
+  pages still say they have not yet been reviewed by a lawyer. Contact stays the public issue tracker.
+  Help tests ran (no placeholders or banned words).
+- Removed the leftover `chk.txt` and `gen.txt`; `.vscode/settings.json` (auto-save) is committed; `$null`
+  and `*.tmp` scratch files are ignored.
+
 ## [0.15.0] - 2026-10-31
 
 Spec 12 (Help Center, utility pages, coach marks) and Spec 13 (accessibility, polish and performance)
