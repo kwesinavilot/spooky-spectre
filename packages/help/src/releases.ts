@@ -9,6 +9,16 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '0.16.0',
+    date: '2026-10-31',
+    summary: 'Reminders for the dates you choose, and a little more control.',
+    highlights: [
+      { title: 'Reminders.', text: 'One notification before a trial end or deadline you enter. Specter never works out the date.' },
+      { title: 'Excluded sites in Options.', text: 'The same list as Settings, in either place.' },
+      { title: 'Possession sound.', text: 'An optional soft tone in Immersive mode. Off unless you turn it on.' },
+    ],
+  },
+  {
     version: '0.15.0',
     date: '2026-10-31',
     summary: 'The whole MVP in one place: find the clauses that matter, with the receipts, and remember what changed.',
@@ -24,7 +34,6 @@ export const RELEASES: Release[] = [
 ];
 
 export const COMING_LATER = [
-  'Reminders for trial end dates you enter yourself',
   'Scheduled rechecks of saved policies, with your permission per site',
   'PDF agreements and a light theme',
 ];

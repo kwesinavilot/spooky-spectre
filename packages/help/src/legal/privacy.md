@@ -12,7 +12,7 @@ Specter works on your device. Nothing leaves it except the text you choose to an
 ## 3. What Specter stores
 
 - **Your settings and AI key** in this browser's extension storage. The key is never shown again or logged.
-- **What you save** in the Graveyard: agreement snapshots, versions and consent records, in this browser's local database, only when you press Save.
+- **What you save** in the Graveyard: agreement snapshots, versions, consent records and reminders, in this browser's local database, only when you press Save.
 - **Detection results for open tabs,** without page text, cleared when you navigate away or close the tab.
 
 Nothing else is kept. Analysis results stay in memory until you save them.
@@ -37,7 +37,7 @@ Specter records a consent choice only when you save it: either a click it observ
 
 ## 7. Permissions
 
-Specter asks for `activeTab`, `storage`, `sidePanel` and `scripting`. Access to all sites is optional: Chrome asks only if you turn on background detection, and you can remove it in Options or in Chrome's settings.
+Specter asks for `activeTab`, `storage`, `sidePanel` and `scripting`, plus `alarms` and `notifications` for reminders you set: one alarm per reminder, and one notification that shows only the name, date and note you typed. Access to all sites is optional: Chrome asks only if you turn on background detection, and you can remove it in Options or in Chrome's settings.
 
 ## 8. Children
 

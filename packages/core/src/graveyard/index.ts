@@ -188,15 +188,22 @@ function plural(n: number, one: string, many: string): string {
 }
 
 /** The Delete all confirm, naming the amounts (design steering §11). */
-export function deleteAllSummary(counts: { agreements: number; versions: number; consents: number }): string {
+export function deleteAllSummary(counts: {
+  agreements: number;
+  versions: number;
+  consents: number;
+  reminders?: number;
+}): string {
   const parts: string[] = [];
   if (counts.agreements > 0) {
     const extra = counts.versions > counts.agreements ? ` (${plural(counts.versions, 'version', 'versions')})` : '';
     parts.push(`${plural(counts.agreements, 'saved agreement', 'saved agreements')}${extra}`);
   }
   if (counts.consents > 0) parts.push(plural(counts.consents, 'consent record', 'consent records'));
+  if ((counts.reminders ?? 0) > 0) parts.push(plural(counts.reminders!, 'reminder', 'reminders'));
   if (parts.length === 0) return 'Nothing is saved.';
-  return `Delete all ${parts.join(' and ')}?`;
+  const list = parts.length > 1 ? `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}` : parts[0];
+  return `Delete all ${list}?`;
 }
 
 const CHOICE_WORDS: Record<ConsentChoice, { cookies: string; agreement: string }> = {

@@ -321,6 +321,31 @@ export const ConsentRecord = z.object({
 });
 export type ConsentRecord = z.infer<typeof ConsentRecord>;
 
+/* Spec 11: reminders on dates the user chooses */
+
+/** Days before the due date to be reminded. 0 is the morning of the due date. */
+export const ReminderLead = z.union([z.literal(0), z.literal(1), z.literal(3), z.literal(7)]);
+export type ReminderLead = z.infer<typeof ReminderLead>;
+
+/**
+ * A reminder the user set, for example the end of a free trial. The due date is always the user's;
+ * Specter never works one out from an agreement.
+ */
+export const Reminder = z.object({
+  id: z.string().min(1),
+  title: z.string().min(1).max(120),
+  /** Local date, YYYY-MM-DD, as the user entered it. */
+  dueDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  leadDays: ReminderLead,
+  /** When the notification fires: the lead day at 09:00 local time. */
+  remindAt: z.string().datetime(),
+  agreementId: z.string().optional(),
+  note: z.string().max(300).optional(),
+  createdAt: z.string().datetime(),
+  status: z.enum(['scheduled', 'notified', 'done']),
+});
+export type Reminder = z.infer<typeof Reminder>;
+
 /** The Export JSON file. Holds saved data only: no keys, no settings. */
 export const GraveyardExport = z.object({
   format: z.literal('specter-graveyard'),
@@ -329,6 +354,7 @@ export const GraveyardExport = z.object({
   agreements: z.array(SavedAgreement),
   versions: z.array(SavedVersion),
   consents: z.array(ConsentRecord),
+  reminders: z.array(Reminder).default([]),
 });
 export type GraveyardExport = z.infer<typeof GraveyardExport>;
 

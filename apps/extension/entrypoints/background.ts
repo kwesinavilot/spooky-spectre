@@ -7,6 +7,7 @@ import {
 } from '../src/backgroundHandlers';
 import { syncRegistrations } from '../src/access';
 import { onPrefsChanged } from '../src/prefs';
+import { handleReminderAlarm, reminderIdFromNotification, syncReminders } from '../src/reminders';
 
 export default defineBackground(() => {
   // The toolbar icon opens the popup (design steering 6B), which opens the side
@@ -19,8 +20,21 @@ export default defineBackground(() => {
       chrome.tabs.create({ url: chrome.runtime.getURL('onboarding.html') });
     }
     void syncRegistrations();
+    void syncReminders();
   });
-  chrome.runtime.onStartup.addListener(() => void syncRegistrations());
+  chrome.runtime.onStartup.addListener(() => {
+    void syncRegistrations();
+    // Reminders that came due while the browser was closed are shown now (Spec 11).
+    void syncReminders();
+  });
+
+  // Reminders (Spec 11): one alarm per reminder, one notification when it fires.
+  chrome.alarms.onAlarm.addListener((alarm) => void handleReminderAlarm(alarm.name));
+  chrome.notifications.onClicked.addListener((id) => {
+    if (!reminderIdFromNotification(id)) return;
+    chrome.notifications.clear(id);
+    void chrome.tabs.create({ url: chrome.runtime.getURL('graveyard.html#reminders') });
+  });
 
   // Keep the registered detection script in line with granted permissions,
   // including access revoked from Chrome's own settings (FR-ACC-05).

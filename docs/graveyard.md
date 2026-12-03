@@ -28,7 +28,7 @@ Not now drops it; navigation and closing the tab drop it too.
 
 ## The page
 
-`graveyard.html`, 1280 wide: a left nav (Agreements, Consent history, Changes "Next", Reminders "Later",
+`graveyard.html`, 1280 wide: a left nav (Agreements, Consent history, Changes, Reminders (see [Reminders](reminders.md)),
 Your data, storage used), and a search field across saved agreements (title, domain, findings, text) and
 consent records (domain, choice, note, button label). `graveyard.html#agreement=<id>` opens one agreement:
 its versions, the verified findings of the chosen version with quotes and sections, its consent records,

@@ -12,6 +12,7 @@ import {
   type SavePlan,
 } from '@specter/core';
 import { db } from './db/database';
+import { clearReminderAlarms } from './reminders';
 
 /**
  * The Graveyard's storage (Spec 8). Everything here runs only after a user action: Save snapshot, Record
@@ -118,13 +119,19 @@ export async function latestVersions(agreements: SavedAgreement[]): Promise<Save
  * because a record of a choice is the user's note, separate from the document.
  */
 export async function deleteAgreement(id: string): Promise<void> {
-  await db.transaction('rw', db.saved, db.savedVersions, db.consents, async () => {
+  await db.transaction('rw', [db.saved, db.savedVersions, db.consents, db.reminders], async () => {
     await db.savedVersions.where('agreementId').equals(id).delete();
     await db.saved.delete(id);
     const linked = await db.consents.where('agreementId').equals(id).toArray();
     for (const c of linked) {
       const { agreementId: _a, versionId: _v, ...rest } = c;
       await db.consents.put(rest);
+    }
+    // Reminders are the user's own dates; they stay, without the link.
+    const reminders = await db.reminders.where('agreementId').equals(id).toArray();
+    for (const r of reminders) {
+      const { agreementId: _a, ...rest } = r;
+      await db.reminders.put(rest);
     }
   });
   announce();
@@ -186,23 +193,26 @@ export interface GraveyardCounts {
   agreements: number;
   versions: number;
   consents: number;
+  reminders: number;
 }
 
 export async function counts(): Promise<GraveyardCounts> {
-  const [agreements, versions, consents] = await Promise.all([
+  const [agreements, versions, consents, reminders] = await Promise.all([
     db.saved.count(),
     db.savedVersions.count(),
     db.consents.count(),
+    db.reminders.count(),
   ]);
-  return { agreements, versions, consents };
+  return { agreements, versions, consents, reminders };
 }
 
 /** Everything saved, as the Export JSON file holds it. No keys, no settings. */
 export async function exportAll(now = new Date()): Promise<GraveyardExport> {
-  const [agreements, versions, consents] = await Promise.all([
+  const [agreements, versions, consents, reminders] = await Promise.all([
     db.saved.toArray(),
     db.savedVersions.toArray(),
     db.consents.toArray(),
+    db.reminders.toArray(),
   ]);
   return GraveyardExport.parse({
     format: 'specter-graveyard',
@@ -211,6 +221,7 @@ export async function exportAll(now = new Date()): Promise<GraveyardExport> {
     agreements,
     versions,
     consents,
+    reminders,
   });
 }
 
@@ -233,11 +244,13 @@ export async function downloadExport(): Promise<void> {
   window.setTimeout(() => URL.revokeObjectURL(url), 10_000);
 }
 
-/** Deletes every saved agreement, version and consent record. Settings and keys are not touched. */
+/** Deletes every saved agreement, version, consent record and reminder. Settings and keys are not touched. */
 export async function deleteAll(): Promise<void> {
-  await db.transaction('rw', db.saved, db.savedVersions, db.consents, async () => {
-    await Promise.all([db.saved.clear(), db.savedVersions.clear(), db.consents.clear()]);
+  const reminderIds = (await db.reminders.toCollection().primaryKeys()) as string[];
+  await db.transaction('rw', [db.saved, db.savedVersions, db.consents, db.reminders], async () => {
+    await Promise.all([db.saved.clear(), db.savedVersions.clear(), db.consents.clear(), db.reminders.clear()]);
   });
+  await clearReminderAlarms(reminderIds);
   announce();
 }
 

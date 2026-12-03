@@ -84,7 +84,7 @@ describe('the Graveyard store (Spec 8)', () => {
     const versions = await listVersions(agreements[0]!.id);
     expect(versions.map((v) => v.documentHash)).toEqual(['h2', 'h1']);
     expect(await agreementsForDomain('streamly.example')).toHaveLength(1);
-    expect(await counts()).toEqual({ agreements: 1, versions: 2, consents: 0 });
+    expect(await counts()).toEqual({ agreements: 1, versions: 2, consents: 0, reminders: 0 });
   });
 
   it('keeps consent records in their own ledger, and keeps them when the agreement is deleted', async () => {
@@ -108,7 +108,7 @@ describe('the Graveyard store (Spec 8)', () => {
 
     await deleteAgreement(id);
     expect(await listAgreements()).toEqual([]);
-    expect(await counts()).toEqual({ agreements: 0, versions: 0, consents: 2 });
+    expect(await counts()).toEqual({ agreements: 0, versions: 0, consents: 2, reminders: 0 });
     const kept = (await listConsents()).find((c) => c.subject === 'agreement');
     expect(kept?.agreementId).toBeUndefined();
   });
@@ -126,6 +126,6 @@ describe('the Graveyard store (Spec 8)', () => {
     expect(exportFileName(new Date('2026-10-31T12:00:00.000Z'))).toBe('specter-graveyard-2026-10-31.json');
 
     await deleteAll();
-    expect(await counts()).toEqual({ agreements: 0, versions: 0, consents: 0 });
+    expect(await counts()).toEqual({ agreements: 0, versions: 0, consents: 0, reminders: 0 });
   });
 });

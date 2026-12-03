@@ -6,8 +6,8 @@ export default defineConfig({
   manifest: {
     name: 'Specter',
     description: "The things you agree to online shouldn't come back to haunt you.",
-    // alarms and notifications are added when reminders ship (post-MVP).
-    permissions: ['activeTab', 'storage', 'sidePanel', 'scripting'],
+    // alarms and notifications are for reminders the user sets (Spec 11).
+    permissions: ['activeTab', 'storage', 'sidePanel', 'scripting', 'alarms', 'notifications'],
     // Host access is never granted at install (FR-WXT-03). Only http/https
     // origins are requestable: all of them at once when the user opts in to
     // background detection, or one site at a time otherwise. file:, ws: and

@@ -19,7 +19,9 @@ describe('manifest permissions (task 5.7, FR-ACC-01)', () => {
     expect(configText).not.toContain('<all_urls>');
   });
 
-  it('asks only for the MVP permissions', () => {
-    expect(configText).toMatch(/permissions:\s*\['activeTab',\s*'storage',\s*'sidePanel',\s*'scripting'\]/);
+  it('asks only for the MVP permissions plus alarms and notifications for reminders', () => {
+    expect(configText).toMatch(
+      /permissions:\s*\['activeTab',\s*'storage',\s*'sidePanel',\s*'scripting',\s*'alarms',\s*'notifications'\]/,
+    );
   });
 });

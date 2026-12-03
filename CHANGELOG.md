@@ -23,7 +23,7 @@ Spec roadmap:
 | 8 | Graveyard, saving and consent search | MVP | Done in v0.13.0 (`.kiro/specs/specter/graveyard`). Chrome check by the user still open |
 | 9 | Version comparison (Haunting Timeline) | MVP | Done in v0.14.0 (`.kiro/specs/specter/version-comparison`). Chrome check by the user still open |
 | 10 | Ask Specter | MVP | Done (`.kiro/specs/specter/ask-specter`). Asking about saved or changed agreements waits for Specs 8 and 9 |
-| 11 | Reminders | Later | Deferred |
+| 11 | Reminders | Brought forward | Done in v0.16.0 (`.kiro/specs/specter/reminders`), at the user's request. Chrome check by the user still open |
 | 12 | Help Center and coach marks | MVP | Done in v0.15.0 (`.kiro/specs/specter/help-center`). Chrome check by the user still open; legal text not yet reviewed by a lawyer |
 | 13 | Accessibility, polish and performance | MVP | Done in v0.15.0 (`.kiro/specs/specter/accessibility-polish`). Manual keyboard, screen reader and zoom checks by the user still open |
 
@@ -40,6 +40,12 @@ phishing investigation, multi-browser support, cloud sync and accounts.
 - Possession sound: an opt-in "Possession sound" switch (off by default, Immersive only, never under
   reduced motion). One soft chord under 1 s plays as Possession starts and stops when the callout closes.
   Typecheck and extension tests ran (82 passed); not yet heard in Chrome.
+- Reminders (Spec 11): the Graveyard's Reminders view and "Add a reminder" on a saved agreement. The user
+  enters the date; Specter never works one out. One notification at 9:00 on the day or 1, 3 or 7 days
+  before, showing only what the user typed; missed ones appear at the next browser start. Reminders are in
+  Export JSON and Delete all. Adds the `alarms` and `notifications` permissions. Help article "How to set a
+  reminder"; Privacy page section 7 lists the new permissions. Core and extension tests ran; not yet
+  checked in Chrome.
 
 ### Changed
 - Terms and Privacy name the operator: "Specter, a part of Naviware", with "we" meaning Naviware. The

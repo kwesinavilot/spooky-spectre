@@ -35,6 +35,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
   { slug: 'save-agreement', title: 'How to save an agreement and record a choice', category: 'How-tos', description: 'Save a snapshot and note what you chose.' },
   { slug: 'search-graveyard', title: 'How to search your Graveyard', category: 'How-tos', description: 'Find saved agreements and consent records.' },
   { slug: 'compare-versions', title: 'How to compare versions', category: 'How-tos', description: 'Recheck a page and see what changed.' },
+  { slug: 'set-reminder', title: 'How to set a reminder', category: 'How-tos', description: 'One notification before a date you choose.' },
   { slug: 'report-wrong-finding', title: 'How to report a wrong finding', category: 'How-tos', description: 'Tell us when Specter gets it wrong.' },
   { slug: 'export-delete-data', title: 'How to export or delete your data', category: 'How-tos', description: 'Take your data with you or erase it.' },
   { slug: 'turn-off-ghosts', title: 'How to quiet the effects', category: 'How-tos', description: 'Quiet mode and reduced motion.' },

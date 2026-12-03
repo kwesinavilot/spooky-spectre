@@ -1,5 +1,5 @@
 import Dexie, { type Table } from 'dexie';
-import type { AgreementRecord, ConsentRecord, SavedAgreement, SavedVersion } from '@specter/core';
+import type { AgreementRecord, ConsentRecord, Reminder, SavedAgreement, SavedVersion } from '@specter/core';
 
 export interface VersionRow {
   id?: number;
@@ -34,6 +34,7 @@ export class SpecterDB extends Dexie {
   saved!: Table<SavedAgreement, string>;
   savedVersions!: Table<SavedVersion, string>;
   consents!: Table<ConsentRecord, string>;
+  reminders!: Table<Reminder, string>;
 
   constructor() {
     super('specter');
@@ -47,6 +48,10 @@ export class SpecterDB extends Dexie {
       saved: 'id, domain, lastSavedAt',
       savedVersions: 'id, agreementId, savedAt',
       consents: 'id, domain, recordedAt, agreementId',
+    });
+    // Version 3 (Spec 11): reminders the user sets.
+    this.version(3).stores({
+      reminders: 'id, remindAt, agreementId, status',
     });
   }
 }

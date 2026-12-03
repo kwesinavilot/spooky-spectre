@@ -21,7 +21,8 @@ The rules are in `.kiro/steering/privacy.md`. This page records how the code mee
 | Consent is never inferred: only a click on a detected accept or reject button, offered for Save, or what the user enters | `watchConsentClicks` in `entrypoints/content.ts` (passive, no `preventDefault`), the `consent-observed` check in `backgroundHandlers.ts`, `ConsentForm` |
 | An observed click is kept in session storage until Save or Not now, and dropped on navigation and close | `setPendingConsent` / `clearTabState` in `tabState.ts` |
 | Delete one, Delete all (with a confirm naming the amounts) and Export JSON for saved data | `deleteAgreement`, `deleteConsent`, `deleteAll`, `downloadExport` in `src/graveyard.ts`; `DataSection` |
-| The export holds saved agreements and consent records only: no keys, no settings | `exportAll` (`GraveyardExport` schema) |
+| The export holds saved agreements, consent records and reminders only: no keys, no settings | `exportAll` (`GraveyardExport` schema) |
+| Reminder notifications show only what the user typed and the date they chose; `alarms` and `notifications` are used for nothing else | `reminderNotice` in `packages/core/src/reminders`, `src/reminders.ts` |
 
 ## Planned (later specs)
 - A linked policy page is read automatically during an analysis once the user has given the

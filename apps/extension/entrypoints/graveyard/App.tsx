@@ -23,12 +23,20 @@ import {
 } from '../../src/graveyard';
 import { sortFindings } from '../../src/findingsStore';
 import { CATEGORY_LABEL, coverageLabel, KIND_LABEL } from '../../src/labels';
-import { agreementFromHash, changesFromHash, openTab } from '../../src/nav';
+import { agreementFromHash, changesFromHash, openTab, remindersFromHash } from '../../src/nav';
+import { listReminders } from '../../src/reminders';
 import { ChangesView, type ChangesTarget } from '../../src/ui/ChangesView';
 import { ConsentForm } from '../../src/ui/ConsentForm';
 import { DataSection } from '../../src/ui/DataSection';
+import { RemindersView } from '../../src/ui/RemindersView';
 
-type View = 'agreements' | 'consents' | 'changes' | 'data';
+type View = 'agreements' | 'consents' | 'changes' | 'reminders' | 'data';
+
+function viewFromHash(hash: string): View {
+  if (changesFromHash(hash)) return 'changes';
+  if (remindersFromHash(hash)) return 'reminders';
+  return 'agreements';
+}
 
 const IMPACT: Record<ClauseFinding['concern'], { label: string; chip: 'high' | 'medium' | 'neutral'; card: 'high' | 'medium' | 'default' }> = {
   high: { label: 'High impact', chip: 'high', card: 'high' },
@@ -51,7 +59,9 @@ function dayTime(iso: string): string {
  * It shows only what was saved; it never implies knowledge of choices made elsewhere.
  */
 export default function App() {
-  const [view, setView] = useState<View>(() => (changesFromHash(location.hash) ? 'changes' : 'agreements'));
+  const [view, setView] = useState<View>(() => viewFromHash(location.hash));
+  const [reminderLink, setReminderLink] = useState<string | null>(() => remindersFromHash(location.hash)?.agreementId ?? null);
+  const [upcomingReminders, setUpcomingReminders] = useState(0);
   const [openId, setOpenId] = useState<string | null>(() => agreementFromHash(location.hash));
   const [changes, setChanges] = useState<ChangesTarget | null>(() => changesFromHash(location.hash));
   const [agreements, setAgreements] = useState<SavedAgreement[]>([]);
@@ -63,7 +73,8 @@ export default function App() {
 
   const load = useCallback(async () => {
     const a = await listAgreements();
-    const [v, c, used] = await Promise.all([latestVersions(a), listConsents(), storageUsed()]);
+    const [v, c, used, r] = await Promise.all([latestVersions(a), listConsents(), storageUsed(), listReminders()]);
+    setUpcomingReminders(r.filter((x) => x.status === 'scheduled').length);
     setAgreements(a);
     setLatest(v);
     setConsents(c);
@@ -79,6 +90,12 @@ export default function App() {
       if (target) {
         setView('changes');
         setChanges(target);
+        return;
+      }
+      const rem = remindersFromHash(location.hash);
+      if (rem) {
+        setView('reminders');
+        setReminderLink(rem.agreementId);
         return;
       }
       const id = agreementFromHash(location.hash);
@@ -108,7 +125,17 @@ export default function App() {
     setView(next);
     setQuery('');
     setChanges(null);
+    setReminderLink(null);
     open(null);
+    if (next === 'reminders') history.replaceState(null, '', '#reminders');
+  };
+
+  const remindFor = (agreementId: string) => {
+    setView('reminders');
+    setQuery('');
+    setOpenId(null);
+    setReminderLink(agreementId);
+    history.replaceState(null, '', `#reminders&for=${encodeURIComponent(agreementId)}`);
   };
 
   const compare = (t: ChangesTarget | null) => {
@@ -136,7 +163,7 @@ export default function App() {
             <NavItem active={view === 'changes'} onClick={() => go('changes')} count={agreements.filter((a) => a.versionCount >= 2).length}>
               Changes
             </NavItem>
-            <NavItem disabled chip="Later">
+            <NavItem active={view === 'reminders'} onClick={() => go('reminders')} count={upcomingReminders}>
               Reminders
             </NavItem>
             <NavItem active={view === 'data'} onClick={() => go('data')}>
@@ -149,7 +176,7 @@ export default function App() {
         </nav>
 
         <div className="min-w-0 flex-1 space-y-4">
-          {view !== 'data' && !(view === 'changes' && changes) ? (
+          {view !== 'data' && view !== 'reminders' && !(view === 'changes' && changes) ? (
             <SearchField
               label="Search saved agreements and consent records"
               placeholder="Search saved agreements and consent records"
@@ -183,12 +210,15 @@ export default function App() {
                 agreements={agreements}
                 onBack={() => open(null)}
                 onCompare={(id) => compare({ agreementId: id, a: null, b: null })}
+                onRemind={remindFor}
               />
             ) : (
               <AgreementList agreements={agreements} onOpen={open} onCompare={(id) => compare({ agreementId: id, a: null, b: null })} />
             )
           ) : view === 'changes' ? (
             <ChangesView agreements={agreements} target={changes} onTarget={compare} />
+          ) : view === 'reminders' ? (
+            <RemindersView agreements={agreements} linkTo={reminderLink} />
           ) : view === 'consents' ? (
             <ConsentHistory consents={consents} agreements={agreements} onOpen={(id) => { setView('agreements'); open(id); }} />
           ) : (
@@ -336,11 +366,13 @@ function AgreementDetail({
   agreements,
   onBack,
   onCompare,
+  onRemind,
 }: {
   id: string;
   agreements: SavedAgreement[];
   onBack: () => void;
   onCompare: (id: string) => void;
+  onRemind: (id: string) => void;
 }) {
   const agreement = agreements.find((a) => a.id === id) ?? null;
   const [versions, setVersions] = useState<SavedVersion[]>([]);
@@ -494,6 +526,18 @@ function AgreementDetail({
           </ul>
         ) : null}
         <p className="mt-2 text-caption text-muted">{NOT_PROOF} A changed policy is never a new consent.</p>
+      </Card>
+
+      <Card>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h3 className="text-h4 font-semibold">Reminders</h3>
+          <Button variant="secondary" onClick={() => onRemind(agreement.id)}>
+            Add a reminder
+          </Button>
+        </div>
+        <p className="mt-2 text-small text-muted">
+          For a trial end or a cancellation deadline. You choose the date; Specter does not work it out.
+        </p>
       </Card>
 
       <Card variant="dashed">

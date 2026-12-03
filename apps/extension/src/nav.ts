@@ -53,6 +53,24 @@ export function agreementFromHash(hash: string): string | null {
   }
 }
 
+/** Opens the Graveyard's Reminders view (Spec 11), with the form linked to an agreement when one is given. */
+export async function openReminders(agreementId?: string): Promise<void> {
+  const hash = agreementId ? `#reminders&for=${encodeURIComponent(agreementId)}` : '#reminders';
+  await chrome.tabs.create({ url: chrome.runtime.getURL(`graveyard.html${hash}`) });
+}
+
+/** A Reminders address: `{ agreementId }` (null when not linked), or null when the address is not Reminders. */
+export function remindersFromHash(hash: string): { agreementId: string | null } | null {
+  if (!/^#reminders(?:&|$)/.test(hash)) return null;
+  const m = /&for=([^&]+)/.exec(hash);
+  if (!m) return { agreementId: null };
+  try {
+    return { agreementId: decodeURIComponent(m[1]!) };
+  } catch {
+    return { agreementId: null };
+  }
+}
+
 export async function focusOrCreateTab(page: SpecterPage): Promise<void> {
   const url = chrome.runtime.getURL(`${page}.html`);
   const tabs = await chrome.tabs.query({ url });

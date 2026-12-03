@@ -33,7 +33,7 @@ export function DataSection({ compact = false }: { compact?: boolean }) {
     return onGraveyardChanged(() => void refresh());
   }, [refresh]);
 
-  const empty = !c || (c.agreements === 0 && c.consents === 0);
+  const empty = !c || (c.agreements === 0 && c.consents === 0 && c.reminders === 0);
 
   const exportNow = async () => {
     await downloadExport();
@@ -47,7 +47,7 @@ export function DataSection({ compact = false }: { compact?: boolean }) {
     await refresh();
     setStatus(
       before
-        ? `Deleted ${before.agreements} saved ${before.agreements === 1 ? 'agreement' : 'agreements'} and ${before.consents} consent ${before.consents === 1 ? 'record' : 'records'}.`
+        ? `Deleted ${before.agreements} saved ${before.agreements === 1 ? 'agreement' : 'agreements'}, ${before.consents} consent ${before.consents === 1 ? 'record' : 'records'} and ${before.reminders} ${before.reminders === 1 ? 'reminder' : 'reminders'}.`
         : 'Deleted.',
     );
   };
@@ -56,7 +56,7 @@ export function DataSection({ compact = false }: { compact?: boolean }) {
     <div>
       <p className="text-small text-muted">
         {c
-          ? `${c.agreements} saved ${c.agreements === 1 ? 'agreement' : 'agreements'}, ${c.versions} ${c.versions === 1 ? 'version' : 'versions'}, ${c.consents} consent ${c.consents === 1 ? 'record' : 'records'}.`
+          ? `${c.agreements} saved ${c.agreements === 1 ? 'agreement' : 'agreements'}, ${c.versions} ${c.versions === 1 ? 'version' : 'versions'}, ${c.consents} consent ${c.consents === 1 ? 'record' : 'records'}, ${c.reminders} ${c.reminders === 1 ? 'reminder' : 'reminders'}.`
           : 'Counting saved data.'}
         {bytes !== null ? ` About ${formatBytes(bytes)} used on this device.` : ''}
       </p>
@@ -73,7 +73,7 @@ export function DataSection({ compact = false }: { compact?: boolean }) {
           {status}
         </p>
       ) : null}
-      <p className="mt-2 text-caption text-muted">Export holds saved agreements and consent records only. No keys or settings.</p>
+      <p className="mt-2 text-caption text-muted">Export holds saved agreements, consent records and reminders only. No keys or settings.</p>
       <ConfirmDialog
         open={confirming}
         title={c ? deleteAllSummary(c) : 'Delete all?'}
