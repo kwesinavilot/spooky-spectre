@@ -34,6 +34,13 @@ phishing investigation, multi-browser support, cloud sync and accounts.
 
 ## [Unreleased]
 
+## [0.16.0] - 2026-10-31
+
+Spec 11 (reminders) closed, brought forward from post-MVP at the user's request. Manual checks in Chrome
+remain for Specs 6, 8, 9, 11, 12 and 13.
+Checks at release: lint clean; core 149, ai 25 and extension 86 tests passed; typecheck clean in core, ai,
+help, ui and the extension; production build succeeded (`background.js` 168 kB, up from 64 kB).
+
 ### Added
 - Options page: an Excluded sites card, the same list as side panel Settings. Built-in sites are locked;
   sites the user adds or removes in either place show in both (shared `ui/ExcludedSites.tsx`).
