@@ -1,6 +1,6 @@
 ## 1. The short version
 
-Specter works on your device. Nothing leaves it except the text you choose to analyze or ask about, sent to the AI provider you chose. The Specter project has no server, no accounts, no analytics and no tracking.
+Specter works on your device. Nothing leaves it except the text you choose to analyze or ask about, sent to the AI provider you chose. Specter is a part of Naviware, and in this policy "we" means Naviware. We run no server for Specter, and Specter has no accounts, no analytics and no tracking.
 
 ## 2. What Specter reads
 
@@ -22,7 +22,7 @@ Nothing else is kept. Analysis results stay in memory until you save them.
 - **To your AI provider,** only after you press Analyze agreement, Ask or Explain changes: the selected excerpts, within the token budget you set. You can preview them first.
 - **To a linked policy page,** only during an analysis you started, if you allowed reading linked policies: one request for that page, without your cookies. The response is not stored.
 
-Nothing is sent to the Specter project.
+Nothing is sent to Naviware.
 
 ## 5. Consent records
 
@@ -45,4 +45,4 @@ Specter is not directed at children and collects nothing about anyone.
 
 ## 9. Changes and contact
 
-Changes to this policy ship with an update and are listed in What's new. Questions go to the project's public issue tracker: [github.com/kwesinavilot/spooky-spectre/issues](https://github.com/kwesinavilot/spooky-spectre/issues).
+Changes to this policy ship with an update and are listed in What's new. Questions go to Specter's public issue tracker: [github.com/kwesinavilot/spooky-spectre/issues](https://github.com/kwesinavilot/spooky-spectre/issues).

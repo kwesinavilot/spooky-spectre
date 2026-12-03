@@ -148,8 +148,7 @@ function Contact() {
         <div>
           <p className="text-h4 font-semibold text-fg">Still stuck?</p>
           <p className="text-body text-muted">
-            Specter is an open-source project. Questions and problems go to its public issue tracker. Do not post keys or
-            personal details there.
+            Questions and problems go to Specter's public issue tracker. Do not post keys or personal details there.
           </p>
         </div>
         <a
@@ -240,8 +239,7 @@ export function LegalPage({ page }: { page: LegalName }) {
       <article>
         <PageTitle eyebrow="Plain-language draft" title={title} />
         <p className="-mt-4 mb-8 text-body text-muted">
-          Last updated {LAST_UPDATED} · Specter is an independent open-source project. This text has not been reviewed
-          by a lawyer.
+          Last updated {LAST_UPDATED} · Specter, a part of Naviware. This text has not yet been reviewed by a lawyer.
         </p>
         <Markdown blocks={blocks} />
       </article>

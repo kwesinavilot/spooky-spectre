@@ -8,3 +8,6 @@ coverage/
 .env
 .env.*
 !.env.example
+# Created by PowerShell redirects to $null in this workspace's shell, and scratch output.
+$null
+*.tmp

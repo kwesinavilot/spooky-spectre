@@ -11,6 +11,6 @@
 | Routes | `#help`, `#article/<slug>`, `#terms`, `#privacy`, `#disclaimer`, `#whats-new`; `openHelp(route)` in `src/nav.ts` |
 | Coach marks | `src/ui/CoachMark.tsx`, `src/tips.ts` (Dexie `dismissedTips`) |
 
-Operator wording: Specter is an independent open-source project; contact is the public issue tracker at
-`https://github.com/kwesinavilot/spooky-spectre/issues`. The legal pages say they are plain-language and
-have not been reviewed by a lawyer.
+Operator wording: Specter is a part of Naviware ("we" in the legal pages); contact is the public issue
+tracker at `https://github.com/kwesinavilot/spooky-spectre/issues`. The legal pages say they are
+plain-language and have not yet been reviewed by a lawyer.

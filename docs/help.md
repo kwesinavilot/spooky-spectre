@@ -34,7 +34,8 @@ text. `src/ui/Markdown.tsx` turns the result into React elements; there is no HT
   as `<details>`, the articles by category, and "Still stuck?" with Report a problem, which opens the
   project's public issue tracker.
 - **Terms and Privacy:** a table of contents from the headings, sticky on wide screens, and prose up to
-  640 px. The pages say they are plain-language and have not been reviewed by a lawyer.
+  640 px. They name the operator as Naviware ("Specter, a part of Naviware") and say they have not yet been
+  reviewed by a lawyer.
 - **Disclaimer:** four principles, the label legend, and the professional-advice line.
 - **What's new:** the latest release with a "Latest" chip, and "Coming later", marked "Not promised".
 
