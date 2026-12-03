@@ -45,3 +45,11 @@ GHS 120 per month (§4.2)", with "Why am I seeing this?".
 - Nothing on page load, nothing looping, nothing appears suddenly at full size.
 - Never over the site's buttons, form fields, the clause or the callout. The click always works.
 - Esc dismisses everything. Sound is opt-in and off by default.
+
+## Sound
+
+Settings has a "Possession sound" switch, off by default and available only in Immersive. When it is
+on, one soft low chord (Web Audio, under 1 s) plays as Possession starts. It never plays on page load,
+under reduced motion, or in Subtle or Quiet, and it stops when the callout closes (Esc, Dismiss or the
+8 s hold). If the browser blocks audio before the user has interacted with the page, it stays silent;
+Specter does not work around that. Not yet heard in Chrome.

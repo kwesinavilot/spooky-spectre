@@ -38,6 +38,8 @@ export interface SpecterPrefs {
   tokenBudget: number;
   /** Honour the system's reduced-motion setting by showing the Quiet look. On by default. */
   respectReducedMotion: boolean;
+  /** One soft tone at the start of Possession, Immersive only. Off by default (design steering 5.3). */
+  possessionSound: boolean;
 }
 
 /** Token budget bounds for the AI settings slider (about 4 characters per token). */
@@ -62,6 +64,7 @@ export const DEFAULT_PREFS: SpecterPrefs = {
   cacheAnalysis: false,
   tokenBudget: TOKEN_BUDGET_DEFAULT,
   respectReducedMotion: true,
+  possessionSound: false,
 };
 
 const KEY = 'specterPrefs';

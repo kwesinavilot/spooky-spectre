@@ -34,6 +34,13 @@ phishing investigation, multi-browser support, cloud sync and accounts.
 
 ## [Unreleased]
 
+### Added
+- Options page: an Excluded sites card, the same list as side panel Settings. Built-in sites are locked;
+  sites the user adds or removes in either place show in both (shared `ui/ExcludedSites.tsx`).
+- Possession sound: an opt-in "Possession sound" switch (off by default, Immersive only, never under
+  reduced motion). One soft chord under 1 s plays as Possession starts and stops when the callout closes.
+  Typecheck and extension tests ran (82 passed); not yet heard in Chrome.
+
 ### Changed
 - Terms and Privacy name the operator: "Specter, a part of Naviware", with "we" meaning Naviware. The
   pages still say they have not yet been reviewed by a lawyer. Contact stays the public issue tracker.

@@ -5,7 +5,9 @@ import {
   decideEffect,
   emptyCounters,
   meetsTrigger,
+  shouldPlayTone,
   siteKey,
+  TONE_SECONDS,
   type FindingForPossession,
   type PossessionCounters,
 } from '../src/possession';
@@ -134,5 +136,19 @@ describe('siteKey', () => {
 
   it('returns an empty key for a URL it cannot parse', () => {
     expect(siteKey('not a url')).toBe('');
+  });
+});
+
+describe('Possession sound', () => {
+  it('plays only when turned on, in Immersive, without reduced motion', () => {
+    expect(shouldPlayTone({ level: 'immersive', reduce: false, soundOn: true })).toBe(true);
+    expect(shouldPlayTone({ level: 'immersive', reduce: false, soundOn: false })).toBe(false);
+    expect(shouldPlayTone({ level: 'subtle', reduce: false, soundOn: true })).toBe(false);
+    expect(shouldPlayTone({ level: 'quiet', reduce: false, soundOn: true })).toBe(false);
+    expect(shouldPlayTone({ level: 'immersive', reduce: true, soundOn: true })).toBe(false);
+  });
+
+  it('lasts under a second', () => {
+    expect(TONE_SECONDS).toBeLessThanOrEqual(1);
   });
 });

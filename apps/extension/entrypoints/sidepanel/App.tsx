@@ -14,7 +14,8 @@ import {
 import { DEFAULT_EXCLUDED_DOMAINS, shouldAnalyze } from '@specter/core';
 import { useSidePanel, type SidePanelTab } from '../../src/store/sidepanel';
 import { openHelp, openTab } from '../../src/nav';
-import { getPrefs, setPrefs, type SpecterPrefs } from '../../src/prefs';
+import { getPrefs, onPrefsChanged, setPrefs, type SpecterPrefs } from '../../src/prefs';
+import { ExcludedSites } from '../../src/ui/ExcludedSites';
 import { sendToTab } from '../../src/messaging';
 import { DataSection } from '../../src/ui/DataSection';
 import { resetTips } from '../../src/tips';
@@ -140,17 +141,6 @@ const EFFECT_NOTE: Record<SpecterPrefs['effectLevel'], string> = {
   quiet: 'Outlines and ghost markers stay still. Nothing moves.',
 };
 
-/** Accepts "example.com", "www.example.com/terms" or "https://example.com". Returns the bare host, or null. */
-export function normalizeDomain(input: string): string | null {
-  const host = input
-    .trim()
-    .toLowerCase()
-    .replace(/^[a-z][a-z0-9+.-]*:\/\//, '')
-    .split(/[/?#]/)[0]!
-    .split(':')[0]!
-    .replace(/^www\./, '');
-  return /^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(host) ? host : null;
-}
 
 /**
  * Settings drill-in (Spec 6 task 16; design steering 6C). Reads and writes the chrome.storage preferences
@@ -160,9 +150,10 @@ export function normalizeDomain(input: string): string | null {
 function SettingsBody() {
   const [prefs, setLocal] = useState<SpecterPrefs | null>(null);
   const [tabInfo, setTabInfo] = useState<{ id: number; host: string | null } | null>(null);
-  const [draft, setDraft] = useState('');
-  const [error, setError] = useState<string | null>(null);
   const [tipsReset, setTipsReset] = useState(false);
+
+  // Follow changes made by the excluded sites editor and other surfaces.
+  useEffect(() => onPrefsChanged(setLocal), []);
 
   useEffect(() => {
     void getPrefs().then(setLocal);
@@ -190,9 +181,7 @@ function SettingsBody() {
     setLocal(await setPrefs(patch));
   };
 
-  // Built-in exclusions always stay in the list, even if the stored list was edited elsewhere.
   const builtIn: string[] = [...DEFAULT_EXCLUDED_DOMAINS];
-  const userDomains = prefs.excludedDomains.filter((d) => !builtIn.includes(d));
   const host = tabInfo?.host ?? null;
   const siteBuiltIn = host !== null && !shouldAnalyze(host, builtIn);
   const siteExcluded = host !== null && !shouldAnalyze(host, prefs.excludedDomains);
@@ -206,20 +195,6 @@ function SettingsBody() {
     if (!on && tabInfo) void sendToTab(tabInfo.id, { type: 'clear-highlight' });
   };
 
-  const addDomain = async () => {
-    const d = normalizeDomain(draft);
-    if (!d) {
-      setError('Enter a site name such as example.com.');
-      return;
-    }
-    if (prefs.excludedDomains.includes(d)) {
-      setError(`${d} is already excluded.`);
-      return;
-    }
-    await update({ excludedDomains: [...builtIn, ...userDomains, d] });
-    setDraft('');
-    setError(null);
-  };
 
   return (
     <div className="space-y-3">
@@ -240,6 +215,19 @@ function SettingsBody() {
           onChange={(v) => void update({ effectLevel: v })}
         />
         <p className="mt-2 text-caption text-muted">{EFFECT_NOTE[prefs.effectLevel]}</p>
+        <div className="mt-4">
+          <Toggle
+            label="Sound during Possession"
+            description={
+              prefs.effectLevel === 'immersive'
+                ? 'One soft tone, under a second, when Specter warns you at the moment of agreement. Never on page load.'
+                : 'Immersive only. Choose Immersive to turn this on.'
+            }
+            checked={prefs.possessionSound && prefs.effectLevel === 'immersive'}
+            disabled={prefs.effectLevel !== 'immersive'}
+            onChange={(next) => void update({ possessionSound: next })}
+          />
+        </div>
         <div className="mt-4">
           <Toggle
             label="Respect system reduced motion"
@@ -276,74 +264,7 @@ function SettingsBody() {
       </Card>
 
       <Card>
-        <h3 className="mb-2 text-h4 font-semibold">Excluded sites</h3>
-        <p className="text-small text-muted">Specter never reads these sites, including their subdomains.</p>
-
-        <h4 className="mt-3 text-small font-semibold text-fg">Built in</h4>
-        <ul className="mt-1 space-y-1">
-          {builtIn.map((d) => (
-            <li key={d} className="flex items-center justify-between gap-2">
-              <span className="font-mono text-small text-muted">{d}</span>
-              <Chip>Built in</Chip>
-            </li>
-          ))}
-        </ul>
-
-        <h4 className="mt-3 text-small font-semibold text-fg">Added by you</h4>
-        {userDomains.length === 0 ? (
-          <p className="mt-1 text-small text-muted">No sites added.</p>
-        ) : (
-          <ul className="mt-1 space-y-1">
-            {userDomains.map((d) => (
-              <li key={d} className="flex items-center justify-between gap-2">
-                <span className="font-mono text-small text-fg">{d}</span>
-                <button
-                  type="button"
-                  aria-label={`Remove ${d} from excluded sites`}
-                  onClick={() => void update({ excludedDomains: [...builtIn, ...userDomains.filter((x) => x !== d)] })}
-                  className="min-h-[44px] min-w-[44px] rounded-control border border-line px-3 text-small text-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-ghost"
-                >
-                  Remove
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
-
-        <form
-          className="mt-3 space-y-2"
-          onSubmit={(e) => {
-            e.preventDefault();
-            void addDomain();
-          }}
-        >
-          <label htmlFor="exclude-domain" className="block text-small font-semibold text-fg">
-            Add a site to exclude
-          </label>
-          <div className="flex gap-2">
-            <input
-              id="exclude-domain"
-              value={draft}
-              onChange={(e) => {
-                setDraft(e.target.value);
-                setError(null);
-              }}
-              placeholder="example.com"
-              autoComplete="off"
-              aria-invalid={error !== null}
-              aria-describedby={error ? 'exclude-domain-error' : undefined}
-              className="min-h-[44px] min-w-0 flex-1 rounded-control border border-line bg-inset px-3 font-mono text-small text-fg focus-visible:outline focus-visible:outline-2 focus-visible:outline-ghost"
-            />
-            <Button variant="secondary" type="submit">
-              Add
-            </Button>
-          </div>
-          {error ? (
-            <p id="exclude-domain-error" role="alert" className="text-caption text-high-text">
-              {error}
-            </p>
-          ) : null}
-        </form>
+        <ExcludedSites />
       </Card>
 
       <Card>

@@ -105,6 +105,17 @@ export function decideEffect(
   };
 }
 
+/** The Possession tone: one soft chord, under a second (design steering 5.3, "Sound"). */
+export const TONE_SECONDS = 0.9;
+
+/**
+ * Whether Possession plays its tone. Only when the user turned sound on, only in Immersive, and never
+ * under reduced motion (which shows the Quiet look). Possession itself never fires on page load.
+ */
+export function shouldPlayTone(opts: { level: 'immersive' | 'subtle' | 'quiet'; reduce: boolean; soundOn: boolean }): boolean {
+  return opts.soundOn && opts.level === 'immersive' && !opts.reduce;
+}
+
 /** Site key for the caps: origin plus host, e.g. "https://streamly.example". Returns "" for odd URLs. */
 export function siteKey(url: string): string {
   try {

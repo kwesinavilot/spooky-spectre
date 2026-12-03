@@ -1,9 +1,9 @@
-import { AppShell, Button, SectionCard, TextInput } from '@specter/ui';
+import { AppShell, Button, Card, SectionCard, TextInput } from '@specter/ui';
 import { useSettings } from '../../src/store/settings';
 import { openTab } from '../../src/nav';
-import { DEFAULT_EXCLUDED_DOMAINS } from '@specter/core';
 import { SiteAccess } from './SiteAccess';
 import { DataSection } from '../../src/ui/DataSection';
+import { ExcludedSites } from '../../src/ui/ExcludedSites';
 
 export default function App() {
   const providerId = useSettings((s) => s.providerId);
@@ -27,13 +27,9 @@ export default function App() {
           <p className="text-muted">Immersive, Subtle, or Quiet (set up in onboarding).</p>
         </SectionCard>
         <SiteAccess />
-        <SectionCard title="Excluded domains">
-          <ul className="list-inside list-disc text-muted">
-            {DEFAULT_EXCLUDED_DOMAINS.map((d) => (
-              <li key={d}>{d}</li>
-            ))}
-          </ul>
-        </SectionCard>
+        <Card>
+          <ExcludedSites />
+        </Card>
         <SectionCard title="Your data">
           <DataSection />
         </SectionCard>

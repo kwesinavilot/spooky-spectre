@@ -9,7 +9,9 @@ import {
   countersForDay,
   decideEffect,
   POINTER_ZONE_PX,
+  shouldPlayTone,
   siteKey,
+  TONE_SECONDS,
   type Moment,
   type PossessionCounters,
 } from './possession';
@@ -39,9 +41,11 @@ interface State {
   controls: { label: string }[];
   level: Level;
   reduce: boolean;
+  /** The user's "Sound during Possession" setting. Off by default. */
+  sound?: boolean;
 }
 
-let state: State = { items: [], controls: [], level: 'subtle', reduce: false };
+let state: State = { items: [], controls: [], level: 'subtle', reduce: false, sound: false };
 /** Findings already possessed on this page load. Resets on reload. */
 const shownThisLoad = new Set<string>();
 let callout: { key: string; close: () => void } | null = null;
@@ -49,9 +53,49 @@ let pointer: { x: number; y: number } | null = null;
 let bound = false;
 let frame = 0;
 
-/** Updates the effect level without changing the findings, for when the user changes the setting. */
-export function setPossessionLevel(level: Level, reduce: boolean): void {
-  state = { ...state, level, reduce };
+/** Updates the effect level and sound without changing the findings, for when the user changes a setting. */
+export function setPossessionLevel(level: Level, reduce: boolean, sound = state.sound ?? false): void {
+  state = { ...state, level, reduce, sound };
+}
+
+/**
+ * One soft, low chord that fades in and out within TONE_SECONDS. Uses Web Audio, so nothing is fetched.
+ * If the browser has not allowed sound on this page yet, the context stays suspended and nothing plays:
+ * Specter never works around the autoplay rules. Returns a function that stops it at once (Esc, Dismiss).
+ */
+function playTone(): () => void {
+  const Ctx = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+  if (!Ctx) return () => {};
+  let ctx: AudioContext;
+  try {
+    ctx = new Ctx();
+  } catch {
+    return () => {};
+  }
+  const stop = () => {
+    void ctx.close().catch(() => {});
+  };
+  if (ctx.state === 'suspended') void ctx.resume().catch(() => {});
+  const now = ctx.currentTime;
+  const gain = ctx.createGain();
+  gain.gain.setValueAtTime(0, now);
+  gain.gain.linearRampToValueAtTime(0.06, now + 0.15);
+  gain.gain.linearRampToValueAtTime(0, now + TONE_SECONDS);
+  gain.connect(ctx.destination);
+  // A minor third, low and soft: eerie without being an alarm.
+  for (const freq of [196, 233.08]) {
+    const osc = ctx.createOscillator();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freq, now);
+    osc.connect(gain);
+    osc.start(now);
+    osc.stop(now + TONE_SECONDS);
+  }
+  const timer = window.setTimeout(stop, TONE_SECONDS * 1000 + 100);
+  return () => {
+    window.clearTimeout(timer);
+    stop();
+  };
 }
 
 /** Sets what the page knows about this analysis. Call after the markers are drawn. */
@@ -68,7 +112,7 @@ export function dispose(): void {
     document.removeEventListener('focusin', onFocusIn, true);
     bound = false;
   }
-  state = { items: [], controls: [], level: state.level, reduce: state.reduce };
+  state = { items: [], controls: [], level: state.level, reduce: state.reduce, sound: state.sound };
 }
 
 function bind(): void {
@@ -256,6 +300,11 @@ function openCallout(key: string, anchor: () => DOMRect | null, item: MarkItem):
     });
   }
 
+  // One soft tone at the start of Possession, if the user turned sound on (Immersive only).
+  const stopTone = shouldPlayTone({ level: state.level, reduce: state.reduce, soundOn: state.sound === true })
+    ? playTone()
+    : () => {};
+
   const release = pushEscape(() => {
     closeCallout();
     return true;
@@ -264,6 +313,8 @@ function openCallout(key: string, anchor: () => DOMRect | null, item: MarkItem):
   callout = {
     key,
     close: () => {
+      // Esc, Dismiss and the hold timeout end everything at once, sound included.
+      stopTone();
       release();
       window.clearTimeout(timer);
       box.remove();

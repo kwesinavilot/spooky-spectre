@@ -185,7 +185,7 @@ function listen(current: () => Current): void {
         const count = showMarks(message.items);
         const c = current();
         const controls = 'excluded' in c || !c.outcome || c.outcome.excluded ? [] : c.outcome.result.actionControls;
-        configure({ items: message.items, controls, level: prefs.effectLevel, reduce });
+        configure({ items: message.items, controls, level: prefs.effectLevel, reduce, sound: prefs.possessionSound });
         sendResponse({ type: 'marks-shown', count } satisfies SpecterMessage);
       })();
       return true;
@@ -227,7 +227,7 @@ async function applyPrefs(): Promise<{ prefs: Awaited<ReturnType<typeof getPrefs
   const prefs = await getPrefs();
   const reduce = prefs.respectReducedMotion && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   setEffectLevel(prefs.effectLevel, reduce);
-  setPossessionLevel(prefs.effectLevel, reduce);
+  setPossessionLevel(prefs.effectLevel, reduce, prefs.possessionSound);
   return { prefs, reduce };
 }
 

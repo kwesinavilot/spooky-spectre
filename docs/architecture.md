@@ -24,7 +24,7 @@ happy-dom.
 | Toolbar popup | `entrypoints/popup/` | Host, status from the tab state, Open Specter, "Specter on this site", Settings, Graveyard and Help links |
 | Content script | `entrypoints/content.ts` | Registered at runtime (background detection or per site) or injected on demand; detects, watches for late banners, extracts on request. Mounts only an empty Shadow DOM host |
 | Side panel | `entrypoints/sidepanel/` | Page tab with detection, document choice, cookie controls, reading and coverage; Findings (with Show on page and Explain) and Ask tabs; History opens the Graveyard; Settings (effect level, reduced motion, "This site", excluded sites, linked-policy switch) and AI drill-ins. Analyzing and preview list the excerpts sent to the AI provider |
-| Options | `entrypoints/options/` | Site access (background detection, linked policies, per-site and paused lists) plus placeholder sections |
+| Options | `entrypoints/options/` | Site access (background detection, linked policies, per-site and paused lists), excluded sites (the same list as side panel Settings: built-in sites locked, user sites added and removed) plus placeholder sections |
 | Graveyard | `entrypoints/graveyard/` | Search field, stat cards, empty list |
 | Onboarding | `entrypoints/onboarding/` | Six steps from `docs/design/`: welcome, privacy promise, permissions with the background-detection opt-in, effects and privacy defaults, optional AI key with Test connection (`src/aiConnect.ts`), ready. Choices go to `src/prefs.ts` and the settings store; the demo link is `src/demo.ts` |
 | Help Center | `entrypoints/help/` | Searchable article titles |
