@@ -35,6 +35,11 @@ multi-browser support, cloud sync and accounts.
 
 ## [Unreleased]
 
+## [0.17.2] - 2026-10-31
+
+Ghost toolbar icon and fixes from the user's walkthrough. Checks: lint clean; extension 89 tests passed;
+typecheck clean; production build succeeded. Core and ai were not changed. Not yet tried in Chrome.
+
 ### Fixed
 - Side panel: the whole panel could scroll, carrying the bottom nav up and leaving a gap under it. The
   panel is now fixed to the viewport and only its body scrolls. On Ask, the composer stays at the bottom of
