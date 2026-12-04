@@ -36,6 +36,10 @@ multi-browser support, cloud sync and accounts.
 
 ## [Unreleased]
 
+## [0.18.1] - 2026-10-31
+
+Fixes from the user's Chrome testing. Checks: lint clean; extension 84 tests passed; typecheck clean.
+
 ### Fixed
 - "Duplicate script ID 'specter-detect'": install, start-up, permission and settings events could run the
   detection-script sync at the same time, and two of them registered it. Syncs now run one at a time, and a
