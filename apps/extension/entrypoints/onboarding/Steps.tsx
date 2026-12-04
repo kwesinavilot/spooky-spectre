@@ -13,7 +13,7 @@ import {
   Toggle,
   type IconName,
 } from '@specter/ui';
-import type { SpecterPrefs } from '../../src/prefs';
+import { getPrefs, setPrefs, type SpecterPrefs } from '../../src/prefs';
 import { disableBackground, enableBackground } from '../../src/access';
 import { cardEffect, LevelGhost, usePrefersReducedMotion } from './Haunt';
 import {
@@ -21,8 +21,7 @@ import {
   PROVIDERS,
   removeKey,
   STATUS_LABEL,
-  testConnection,
-  type ConnectionStatus,
+  testAndListModels,
   type ProviderId,
 } from '../../src/aiConnect';
 import { useSettings } from '../../src/store/settings';
@@ -116,8 +115,8 @@ export function Step2() {
             Spotting terms links and cookie banners uses simple on-page rules. No page content is uploaded.
           </Point>
           <Point icon="clock" title="No AI runs while you browse">
-            AI is off until you connect a provider and ask for an analysis. Showing exactly what will be sent first is
-            still being built.
+            AI runs only after you connect a provider and press Analyze or ask a question. Specter lists the excerpts it
+            sends, and you can choose to review them before every send.
           </Point>
           <Point icon="ban" title="Specter never clicks Accept for you">
             You make every choice with the website's own buttons.
@@ -182,7 +181,7 @@ export function Step3({ background, onBackground }: { background: boolean; onBac
     }
   };
 
-  // Runs from the Continue click, so Chrome accepts it as a user gesture.
+  // Runs from the Allow click, so the browser accepts it as a user gesture.
   const ask = async () => {
     const granted = await enableBackground();
     setExplaining(false);
@@ -203,10 +202,13 @@ export function Step3({ background, onBackground }: { background: boolean; onBac
             Shows findings next to the page you are reading.
           </PermissionRow>
           <PermissionRow title="Active tab" chip={<Chip variant="ghost">On click</Chip>}>
-            Reads the page only when you open Specter or press Analyze.
+            Without background detection, Specter reads a page only when you open it there.
           </PermissionRow>
           <PermissionRow title="Per-site access" chip={<Chip variant="ghost">Asked later</Chip>}>
-            Asked later, one site at a time, unless you choose background detection.
+            Asked later, one site at a time, unless you allow background detection below.
+          </PermissionRow>
+          <PermissionRow title="Notifications and alarms" chip={<Chip variant="ok">At install</Chip>}>
+            Only for reminders you set yourself.
           </PermissionRow>
         </ul>
       </div>
@@ -243,22 +245,25 @@ export function Step3({ background, onBackground }: { background: boolean; onBac
 
         <Card variant="dashed" className="p-5">
           <Toggle
-            label="Notice agreements as I browse (optional)"
-            description="Shows a dot on the Specter icon when a page has terms or cookie choices. Detection stays on your device."
+            label="Background detection (optional)"
+            description="Specter checks each page you visit for terms, cookie choices and signs worth checking, and shows a dot on its icon. This needs access to all sites. Detection stays on your device."
             checked={background}
             onChange={(next) => void toggle(next)}
           />
           {explaining ? (
             <InsetCard className="mt-4">
-              <p className="text-body font-semibold">Before Chrome asks</p>
+              <p className="text-body font-semibold">Before your browser asks</p>
               <ul className="mt-2 list-inside list-disc space-y-1 text-small text-muted">
-                <li>Chrome will say Specter can "read and change data on all websites". That is how Chrome words this.</li>
+                <li>
+                  Your browser will say Specter can "read and change data on all websites". That is how browsers word
+                  access to every site.
+                </li>
                 <li>Detection uses rules on this device and never changes or clicks anything on a page.</li>
                 <li>Nothing is sent anywhere until you press Analyze. Banks, health and email sites stay excluded.</li>
-                <li>You can turn this off any time in Options or Chrome's extension settings.</li>
+                <li>You can turn this off any time in Options or in your browser's extension settings.</li>
               </ul>
               <div className="mt-3 flex gap-2">
-                <Button onClick={() => void ask()}>Continue to Chrome</Button>
+                <Button onClick={() => void ask()}>Allow on all sites</Button>
                 <Button variant="secondary" onClick={() => setExplaining(false)}>
                   Not now
                 </Button>
@@ -414,10 +419,12 @@ export function Step4({
 export function Step5({
   state,
   onChange,
+  onPrefs,
   onSkip,
 }: {
   state: OnboardingState;
   onChange: (p: Partial<OnboardingState>) => void;
+  onPrefs: (p: Partial<SpecterPrefs>) => void;
   onSkip: () => void;
 }) {
   const [key, setKey] = useState('');
@@ -425,24 +432,35 @@ export function Step5({
   const setProviderId = useSettings((s) => s.setProviderId);
   const provider = PROVIDERS.find((p) => p.id === state.provider)!;
   const showKeyField = provider.needsKey && (!state.keySaved || replacing);
+  const connected = state.aiStatus === 'connected' || state.aiStatus === 'rate_limited';
 
   const chooseProvider = async (id: ProviderId) => {
     setKey('');
     setReplacing(false);
-    onChange({ provider: id, aiStatus: 'idle', keySaved: await hasSavedKey(id) });
+    onChange({ provider: id, aiStatus: 'idle', keySaved: await hasSavedKey(id), models: [], model: '' });
   };
 
-  // Starts from the click: Chrome asks for access to the provider's address once.
+  // Starts from the click: the browser asks for access to the provider's address once.
   const test = async () => {
     onChange({ aiStatus: 'testing' });
-    const status: ConnectionStatus = await testConnection(state.provider, key);
-    const ok = status === 'connected' || status === 'rate_limited';
+    const r = await testAndListModels(state.provider, key);
+    const ok = r.status === 'connected' || r.status === 'rate_limited';
+    let model = '';
     if (ok) {
       setProviderId(state.provider);
       setKey('');
       setReplacing(false);
+      // Keep a model chosen earlier if the provider still lists it; one listed model is chosen for the user.
+      const prefs = await getPrefs();
+      model = prefs.aiModel || (r.models.length === 1 ? r.models[0]! : '');
+      if (model && model !== prefs.aiModel) await setPrefs({ aiModel: model });
     }
-    onChange({ aiStatus: status, keySaved: ok ? provider.needsKey : state.keySaved });
+    onChange({ aiStatus: r.status, keySaved: ok ? provider.needsKey : state.keySaved, models: ok ? r.models : [], model });
+  };
+
+  const chooseModel = async (model: string) => {
+    await setPrefs({ aiModel: model });
+    onChange({ model });
   };
 
   const statusChip = () => {
@@ -512,6 +530,29 @@ export function Step5({
           </Button>
           {statusChip()}
         </div>
+        {connected ? (
+          state.models.length > 0 ? (
+            <div>
+              <Select label="Model" value={state.model} onChange={(e) => void chooseModel(e.target.value)}>
+                <option value="">Choose a model</option>
+                {state.models.map((m) => (
+                  <option key={m} value={m}>
+                    {m}
+                  </option>
+                ))}
+              </Select>
+              {!state.model ? (
+                <p className="mt-1 text-small text-medium" role="status">
+                  Choose a model. Analysis and questions need one.
+                </p>
+              ) : null}
+            </div>
+          ) : (
+            <p className="text-small text-muted" role="status">
+              {provider.label} listed no models for this key. You can choose one later in AI connectivity.
+            </p>
+          )
+        ) : null}
         <p className="flex gap-3 text-small text-muted">
           <span className="mt-0.5">
             <Icon name="lock" size={18} />
@@ -524,9 +565,18 @@ export function Step5({
       <div className="space-y-5">
         <h2 className="text-h3 font-semibold">What gets sent, and when</h2>
         <p className="text-body text-muted">
-          Only after you press Analyze. You will see a preview like this first, with personal fields redacted where
-          possible.
+          Only after you press Analyze or ask a question. Specter lists the excerpts it sends. Turn on the preview below
+          to review them and press Send yourself each time.
         </p>
+        <Toggle
+          label="Review excerpts before every send"
+          description="Shows exactly what will go to your provider and waits for Send."
+          checked={state.prefs.previewBeforeSending}
+          onChange={(v) => {
+            onPrefs({ previewBeforeSending: v });
+            void setPrefs({ previewBeforeSending: v });
+          }}
+        />
         <InsetCard className="p-5">
           <div className="flex items-center justify-between gap-2">
             <span className="text-small text-muted">Example preview · 2 excerpts</span>
@@ -566,6 +616,7 @@ function SummaryRow({ label, children }: { label: string; children: ReactNode })
 export function Step6({ state, onDemo, onFinish }: { state: OnboardingState; onDemo: () => void; onFinish: () => void }) {
   const effect = EFFECTS.find((e) => e.value === state.prefs.effectLevel)?.title ?? 'Subtle';
   const aiOk = state.aiStatus === 'connected' || state.aiStatus === 'rate_limited' || state.keySaved;
+  const ready = aiOk && Boolean(state.model);
   return (
     <>
       <div className="space-y-6">
@@ -581,7 +632,13 @@ export function Step6({ state, onDemo, onFinish }: { state: OnboardingState; onD
             <SummaryRow label="Background detection">{state.background ? 'On' : 'Off'}</SummaryRow>
             <SummaryRow label="Linked policies">{state.prefs.readLinkedPolicies ? 'Read automatically' : 'Ask each time'}</SummaryRow>
             <SummaryRow label="AI model">
-              {aiOk ? <Chip variant="ok">Connected</Chip> : <Chip>Not connected</Chip>}
+              {ready ? (
+                <Chip variant="ok">{state.model}</Chip>
+              ) : aiOk ? (
+                <Chip variant="medium">No model chosen</Chip>
+              ) : (
+                <Chip>Not connected</Chip>
+              )}
             </SummaryRow>
           </dl>
         </Card>
@@ -610,8 +667,8 @@ export function Step6({ state, onDemo, onFinish }: { state: OnboardingState; onD
           }
         >
           <p className="text-body text-muted">
-            Click the puzzle piece, then the pin next to Specter. When the dot appears, Specter has found an agreement or
-            cookie choices on the page.
+            Open your browser's extensions menu (the puzzle piece in Chrome and Edge) and pin Specter. When the dot
+            appears, Specter has found an agreement, cookie choices or signs worth checking on the page.
           </p>
           <div className="h-16" />
         </MiniChrome>

@@ -36,6 +36,12 @@ multi-browser support, cloud sync and accounts.
 ## [Unreleased]
 
 ### Fixed
+- Onboarding step 5 now lists the provider's models after Test connection and saves the choice; step 6
+  says "No model chosen" instead of "Connected" when none is picked. Step 5 adds "Review excerpts before
+  every send". Step 2 no longer says the send preview is still being built. Step 3 says the active-tab
+  rule applies without background detection, lists the reminder permissions, and the switch reads
+  "Background detection" with an "Allow on all sites" button instead of "Continue to Chrome". Typecheck
+  and extension tests ran; not yet tried in Chrome.
 - Ask Specter showed "The terms do not say." whenever the model's citations did not match a sent section
   id exactly, even for a clause quoted from the page. Citations are now matched with brackets, "§", case or
   the heading. An answer that still cites nothing is withheld as "could not be checked" with Try again,

@@ -21,6 +21,9 @@ export interface OnboardingState {
   provider: ProviderId;
   aiStatus: ConnectionStatus;
   keySaved: boolean;
+  /** Models the provider listed at the last test, and the one chosen. Analysis needs a chosen model. */
+  models: string[];
+  model: string;
 }
 
 const TOTAL = 6;
@@ -38,6 +41,8 @@ export default function App() {
     provider: 'anthropic',
     aiStatus: 'idle',
     keySaved: false,
+    models: [],
+    model: '',
   });
   const heading = useRef<HTMLDivElement>(null);
   const setHauntingLevel = useSettings((s) => s.setHauntingLevel);
@@ -50,7 +55,8 @@ export default function App() {
       const background = await hasBackgroundAccess();
       const provider = (PROVIDERS.find((p) => p.id === providerId)?.id ?? 'anthropic') as ProviderId;
       const keySaved = await hasSavedKey(provider);
-      setState((s) => ({ ...s, prefs, background, provider, keySaved }));
+      const models = prefs.aiModelProvider === provider ? prefs.aiModelList : [];
+      setState((s) => ({ ...s, prefs, background, provider, keySaved, models, model: models.includes(prefs.aiModel) ? prefs.aiModel : '' }));
     })();
   }, [providerId]);
 
@@ -117,7 +123,7 @@ export default function App() {
         }}
       />
     ),
-    5: <Step5 state={state} onChange={update} onSkip={() => setStep(TOTAL)} />,
+    5: <Step5 state={state} onChange={update} onPrefs={updatePrefs} onSkip={() => setStep(TOTAL)} />,
     6: <Step6 state={state} onDemo={openDemo} onFinish={finish} />,
   } as const;
 
