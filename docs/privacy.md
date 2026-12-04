@@ -23,6 +23,7 @@ The rules are in `.kiro/steering/privacy.md`. This page records how the code mee
 | Delete one, Delete all (with a confirm naming the amounts) and Export JSON for saved data | `deleteAgreement`, `deleteConsent`, `deleteAll`, `downloadExport` in `src/graveyard.ts`; `DataSection` |
 | The export holds saved agreements, consent records and reminders only: no keys, no settings | `exportAll` (`GraveyardExport` schema) |
 | Signs worth checking read only the address, the presence of password and card fields (never values), form destinations, link addresses and text, headings, the title, image alt text and form text outside labels; they are kept per tab with the detection result | `detectSigns` in `packages/core/src/signs` |
+| Open in Specter hands the popover's card (model-written title and sentence, impact, section heading; no page text) to a newly opened panel through session storage, removed when read, ignored after 30 s | `src/openFinding.ts` |
 | Look closer with AI reads the page on the device, shows the signs and passages it would send, and sends only on Send | `SignsCard.tsx`, `investigatePage` in `packages/ai` |
 | Reminder notifications show only what the user typed and the date they chose; `alarms` and `notifications` are used for nothing else | `reminderNotice` in `packages/core/src/reminders`, `src/reminders.ts` |
 

@@ -59,6 +59,8 @@ export type SpecterMessage =
   | { type: 'highlighted'; found: boolean }
   // page popover -> side panel: open the finding in the Findings tab
   | { type: 'focus-finding'; id: string }
+  // page popover -> background (opens the side panel) and side panel (focuses the finding)
+  | { type: 'open-finding'; id: string; card: HighlightCard; section: string }
   | { type: 'clear-highlight' }
   | { type: 'get-detection' }
   | { type: 'detection'; result?: DetectionResult; excluded?: boolean }

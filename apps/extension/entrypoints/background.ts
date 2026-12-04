@@ -8,6 +8,7 @@ import {
 import { syncRegistrations } from '../src/access';
 import { onPrefsChanged } from '../src/prefs';
 import { handleReminderAlarm, reminderIdFromNotification, syncReminders } from '../src/reminders';
+import { parseOpenFinding, PENDING_KEY } from '../src/openFinding';
 
 export default defineBackground(() => {
   // The toolbar icon opens the popup (design steering 6B), which opens the side
@@ -45,6 +46,18 @@ export default defineBackground(() => {
 
   chrome.tabs.onUpdated.addListener((tabId, changeInfo) => void handleTabUpdated(tabId, changeInfo));
   chrome.tabs.onRemoved.addListener((tabId) => void handleTabRemoved(tabId));
+
+  // "Open in Specter" on the page. sidePanel.open must be called while the click's user gesture is still
+  // on this synchronous stack, so nothing is awaited before it.
+  chrome.runtime.onMessage.addListener((raw, sender) => {
+    const tab = sender.tab;
+    if (tab?.id === undefined) return false;
+    const pending = parseOpenFinding(raw, tab.id);
+    if (!pending) return false;
+    chrome.sidePanel.open({ tabId: tab.id }).catch(() => {});
+    void chrome.storage.session.set({ [PENDING_KEY]: pending });
+    return false;
+  });
 
   onMessage((message, sender) => handleBackgroundMessage(message, sender));
 });

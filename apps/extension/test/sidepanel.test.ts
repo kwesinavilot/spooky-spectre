@@ -31,3 +31,29 @@ describe('side panel navigation', () => {
     expect(store.getState().tab).toBe('ask');
   });
 });
+
+describe('Open in Specter (from the page popover)', () => {
+  it('switches to Findings with the finding to focus, and closes a drill-in', () => {
+    const store = makeStore();
+    store.getState().openDrill('settings');
+    store.getState().focusFinding({ id: 'f1' });
+    expect(store.getState()).toMatchObject({ tab: 'findings', drill: null, focus: { id: 'f1' } });
+    store.getState().clearFocus();
+    expect(store.getState().focus).toBeNull();
+  });
+
+  it('accepts only a well-formed message from the page', async () => {
+    const { parseOpenFinding } = await import('../src/openFinding');
+    const card = { id: 'f1', title: 'Renews monthly', impact: 'High impact', sentence: 'You pay until you cancel.' };
+    expect(parseOpenFinding({ type: 'open-finding', id: 'f1', card, section: '4.2 Renewal' }, 7, 1000)).toEqual({
+      tabId: 7,
+      id: 'f1',
+      card,
+      section: '4.2 Renewal',
+      at: 1000,
+    });
+    expect(parseOpenFinding({ type: 'open-finding', id: 'f1', card: { ...card, title: 5 } }, 7)).toBeNull();
+    expect(parseOpenFinding({ type: 'focus-finding', id: 'f1' }, 7)).toBeNull();
+    expect(parseOpenFinding({ type: 'open-finding', id: 'x'.repeat(201), card, section: '' }, 7)).toBeNull();
+  });
+});

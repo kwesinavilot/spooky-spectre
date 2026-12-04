@@ -234,7 +234,11 @@ function buildPopover(item: MarkItem): HTMLDivElement {
   const open = el('button', 'btn primary', 'Open in Specter');
   open.type = 'button';
   open.addEventListener('click', () => {
-    void chrome.runtime.sendMessage({ type: 'focus-finding', id: item.id }).catch(() => {});
+    // The background opens the side panel from this click (a user gesture) if it is closed; an open panel
+    // receives the same message and shows the finding.
+    void chrome.runtime
+      .sendMessage({ type: 'open-finding', id: item.id, card: item.card, section: item.section })
+      .catch(() => {});
   });
   const dismiss = el('button', 'btn', 'Dismiss');
   dismiss.type = 'button';

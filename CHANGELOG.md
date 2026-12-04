@@ -36,6 +36,11 @@ multi-browser support, cloud sync and accounts.
 ## [Unreleased]
 
 ### Fixed
+- Open in Specter on a page marker's popover did nothing when the side panel was closed. The background
+  now opens the panel from the click, and the panel switches to Findings, scrolls to the finding, expands
+  and focuses it. A panel that opens without the analysis (findings are memory only) shows the popover's
+  card as "From the page", handed over through session storage and removed when read. Extension tests
+  ran; not yet tried in Chrome.
 - Onboarding step 6: Finish is the primary button, comes first and takes focus; Open the Streamly demo is
   secondary. Typecheck and extension tests ran.
 

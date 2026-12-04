@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { ClauseFinding, ExtractedDocument, SavePlan } from '@specter/core';
 import { Button, Card, Chip, InsetCard, SourceQuote } from '@specter/ui';
 import { sortFindings, useFindings, type AnalysisMode, type ImpactFilter } from '../../src/findingsStore';
@@ -10,7 +10,7 @@ import { Resurrection } from '../../src/ui/Resurrection';
 import type { PreviousVersion } from '../../src/versions';
 import { ANALYSIS_MESSAGE, CATEGORY_LABEL, coverageLabel } from '../../src/labels';
 import { showOnPage, type ShowResult } from '../../src/showOnPage';
-import { useSidePanel } from '../../src/store/sidepanel';
+import { useSidePanel, type FocusRequest } from '../../src/store/sidepanel';
 
 const IMPACT: Record<ClauseFinding['concern'], { label: string; chip: 'high' | 'medium' | 'neutral'; card: 'high' | 'medium' | 'default' }> = {
   high: { label: 'High impact', chip: 'high', card: 'high' },
@@ -42,14 +42,62 @@ export function FindingsTab() {
   const { doc, tabId, mode, failure, findings, rejected, candidateCount, filter, dismissed, setFilter, dismiss, previous } =
     useFindings();
   const [notice, setNotice] = useState<string | null>(null);
+  const focus = useSidePanel((s) => s.focus);
+  /** The popover's card, kept when the panel opened without the analysis that made it. */
+  const [fromPage, setFromPage] = useState<FocusRequest | null>(null);
+  const [revealId, setRevealId] = useState<string | null>(null);
+
+  // "Open in Specter": bring the finding into view, expanded and focused. Without the analysis (the panel
+  // was closed, so its findings are gone), show the popover's card instead.
+  useEffect(() => {
+    if (!focus) return;
+    const known = doc ? findings.some((f) => f.id === focus.id) : false;
+    if (!known) {
+      if (focus.card) setFromPage(focus);
+      useSidePanel.getState().clearFocus();
+      return;
+    }
+    setFromPage(null);
+    if (filter !== 'all') setFilter('all');
+    const id = focus.id;
+    setRevealId(id);
+    useSidePanel.getState().clearFocus();
+    // After the tab and filter have rendered.
+    window.setTimeout(() => {
+      const card = document.getElementById(`finding-${id}`);
+      card?.scrollIntoView({ block: 'start' });
+      card?.querySelector<HTMLElement>('button[aria-expanded]')?.focus();
+    }, 50);
+  }, [focus, doc, findings, filter, setFilter]);
 
   if (!doc) {
     return (
       <div className="space-y-3">
         <h3 className="text-h3 font-semibold">Findings</h3>
-        <Card>
-          <p className="text-muted">Nothing has been analyzed yet. Open the Page tab and press Analyze agreement.</p>
-        </Card>
+        {fromPage?.card ? (
+          <Card variant="medium">
+            <p className="text-caption font-semibold uppercase tracking-wide text-muted">From the page</p>
+            <div className="mt-2 flex items-start justify-between gap-2">
+              <h4 className="text-h4 font-semibold text-fg">{fromPage.card.title}</h4>
+              <Chip variant={fromPage.card.impact.startsWith('High') ? 'high' : fromPage.card.impact.startsWith('Medium') ? 'medium' : 'neutral'}>
+                {fromPage.card.impact}
+              </Chip>
+            </div>
+            {fromPage.card.sentence ? <p className="mt-1 text-small text-muted">{fromPage.card.sentence}</p> : null}
+            {fromPage.section ? <p className="mt-2 text-caption text-muted">§ {fromPage.section}</p> : null}
+            <p className="mt-3 text-small text-fg">
+              The analysis behind this marker closed with the side panel. Analyze the agreement again to see the full
+              finding, its quote and its actions.
+            </p>
+            <Button className="mt-3" variant="secondary" onClick={() => useSidePanel.getState().setTab('page')}>
+              Go to the Page tab
+            </Button>
+          </Card>
+        ) : (
+          <Card>
+            <p className="text-muted">Nothing has been analyzed yet. Open the Page tab and press Analyze agreement.</p>
+          </Card>
+        )}
       </div>
     );
   }
@@ -120,14 +168,16 @@ export function FindingsTab() {
           ) : null}
 
           {shown.map((f) => (
-            <FindingCard
-              key={f.id}
-              finding={f}
-              doc={doc}
-              tabId={tabId}
-              onDismiss={() => dismiss(f.id)}
-              onNotice={(text) => setNotice(text)}
-            />
+            <div key={f.id} id={`finding-${f.id}`} className="scroll-mt-4">
+              <FindingCard
+                finding={f}
+                doc={doc}
+                tabId={tabId}
+                reveal={revealId === f.id}
+                onDismiss={() => dismiss(f.id)}
+                onNotice={(text) => setNotice(text)}
+              />
+            </div>
           ))}
 
           <p className="text-caption text-muted">
@@ -177,16 +227,22 @@ function FindingCard({
   finding,
   doc,
   tabId,
+  reveal,
   onDismiss,
   onNotice,
 }: {
   finding: ClauseFinding;
   doc: ExtractedDocument;
   tabId: number | null;
+  reveal: boolean;
   onDismiss: () => void;
   onNotice: (text: string | null) => void;
 }) {
   const [open, setOpen] = useState(true);
+  // Opened from the page: make sure the card is expanded.
+  useEffect(() => {
+    if (reveal) setOpen(true);
+  }, [reveal]);
   const section = doc.sections.find((s) => s.id === finding.evidence.sectionId);
   const impact = IMPACT[finding.concern];
   const quote = finding.evidence.exactQuote;

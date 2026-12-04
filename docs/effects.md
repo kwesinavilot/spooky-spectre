@@ -11,6 +11,17 @@ authoritative rules are in `.kiro/steering/design.md` §5; this page summarizes 
 Specter is used every day, so the scare must stay rare and true. The strongest effect fires only
 when a verified, high-impact clause meets a user who is about to agree to it.
 
+## Marker popover
+
+Each margin marker opens a popover with the impact, the title, one sentence, **Open in Specter** and
+**Dismiss**. Open in Specter (0.17.2) sends `open-finding` to the background, which calls
+`chrome.sidePanel.open` inside the click's user gesture, so a closed side panel opens. The panel switches
+to Findings, scrolls to the finding, expands it and focuses its title. A panel that was closed has lost
+its analysis (findings are kept in memory only), so the background hands the popover's card (title,
+impact, sentence, section heading; no page text) to the panel through `chrome.storage.session`, removed
+when read and ignored after 30 s. The panel then shows it as "From the page" with a pointer to analyze
+again. Before 0.17.2 the button only messaged an open panel, so with the panel closed it did nothing.
+
 ## Ghosts in every mode
 
 | Level | Ghosts |
