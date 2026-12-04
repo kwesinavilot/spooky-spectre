@@ -82,15 +82,45 @@ function clipWithHoles(holes: DOMRect[], pad = 6): string {
 
 /* ---------------------------------------------------------------- sound */
 
-function audioContext(): AudioContext | null {
+/**
+ * Browsers allow sound and speech only after the user has clicked, tapped or typed on the page. Possessed
+ * can fire as the page loads, before that. Creating audio then only logs "The AudioContext was not allowed
+ * to start" and stays silent, so Specter waits: it starts the sound at the user's first click or key press
+ * while the scare is still showing. The listeners are passive and never stop the page's own handling.
+ * Returns a function that cancels the wait or stops what started.
+ */
+export function whenActivated(start: () => () => void): () => void {
+  const activation = (navigator as Navigator & { userActivation?: { hasBeenActive: boolean } }).userActivation;
+  if (!activation || activation.hasBeenActive) return start();
+  const events = ['pointerdown', 'keydown', 'touchstart'] as const;
+  let stop: (() => void) | null = null;
+  let cancelled = false;
+  const go = () => {
+    events.forEach((e) => window.removeEventListener(e, go, true));
+    if (!cancelled) stop = start();
+  };
+  events.forEach((e) => window.addEventListener(e, go, { capture: true, passive: true }));
+  return () => {
+    cancelled = true;
+    events.forEach((e) => window.removeEventListener(e, go, true));
+    stop?.();
+  };
+}
+
+/** One audio context per page, reused, so repeated scares do not run into the browser's context limit. */
+let shared: AudioContext | null = null;
+
+export function audioContext(): AudioContext | null {
+  if (shared && shared.state !== 'closed') {
+    if (shared.state === 'suspended') void shared.resume().catch(() => {});
+    return shared;
+  }
   const Ctx = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
   if (!Ctx) return null;
   try {
-    const ctx = new Ctx();
-    // Browsers keep audio suspended until the user has clicked or typed on the page. Specter asks once and
-    // never works around that rule.
-    if (ctx.state === 'suspended') void ctx.resume().catch(() => {});
-    return ctx;
+    shared = new Ctx();
+    if (shared.state === 'suspended') void shared.resume().catch(() => {});
+    return shared;
   } catch {
     return null;
   }
@@ -182,7 +212,8 @@ function playDread(): () => void {
           // Already stopped.
         }
       });
-      void ctx.close().catch(() => {});
+      // The context stays open for the next scare on this page; only this scene's sounds are cut off.
+      master.disconnect();
     }, 200);
   };
 }
@@ -316,8 +347,10 @@ export function startPossessed(o: PossessedOptions): () => void {
   const previousCursor = root.style.cursor;
   root.style.cursor = CURSOR;
 
-  if (o.sound) stops.push(playDread());
-  if (o.whisper) stops.push(whisper(o.words));
+  // Sound and voice start now if the user has already interacted with the page, otherwise at their first
+  // click or key press while the scene is showing.
+  if (o.sound) stops.push(whenActivated(playDread));
+  if (o.whisper) stops.push(whenActivated(() => whisper(o.words)));
 
   return () => {
     cancelAnimationFrame(raf);

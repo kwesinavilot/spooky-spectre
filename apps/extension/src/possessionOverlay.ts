@@ -17,7 +17,7 @@ import {
   pushEscape,
   revealMark,
 } from './pageHighlight';
-import { startPossessed, typeOut } from './possessedEffects';
+import { audioContext, startPossessed, typeOut, whenActivated } from './possessedEffects';
 
 const CALLOUT_WIDTH = 320;
 const CALLOUT_HOLD_MS = 8000;
@@ -95,24 +95,21 @@ export function arrive(): void {
 
 /**
  * One soft, low chord that fades in and out within TONE_SECONDS. Uses Web Audio, so nothing is fetched.
- * If the browser has not allowed sound on this page yet, the context stays suspended and nothing plays:
- * Specter never works around the autoplay rules. Returns a function that stops it at once (Esc, Dismiss).
+ * Browsers allow sound only after the user has interacted with the page, so before that the tone waits
+ * for the first click or key press (whenActivated) instead of failing. Returns a function that stops it at
+ * once (Esc, Dismiss).
  */
 function playTone(): () => void {
-  const Ctx = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-  if (!Ctx) return () => {};
-  let ctx: AudioContext;
-  try {
-    ctx = new Ctx();
-  } catch {
-    return () => {};
-  }
-  const stop = () => {
-    void ctx.close().catch(() => {});
-  };
-  if (ctx.state === 'suspended') void ctx.resume().catch(() => {});
+  // Shares the page's one audio context, and waits for the user's first click or key press if needed.
+  return whenActivated(toneNow);
+}
+
+function toneNow(): () => void {
+  const ctx = audioContext();
+  if (!ctx) return () => {};
   const now = ctx.currentTime;
   const gain = ctx.createGain();
+  const stop = () => gain.disconnect();
   gain.gain.setValueAtTime(0, now);
   gain.gain.linearRampToValueAtTime(0.06, now + 0.15);
   gain.gain.linearRampToValueAtTime(0, now + TONE_SECONDS);

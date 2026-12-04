@@ -73,9 +73,12 @@ per page load, so it can fire as the page loads. The scene (`src/possessedEffect
 | Whisper | `speechSynthesis` with a local voice, slow and low, reads the warning. Switch: Whisper the clause |
 | Callout | Red-glow border; the text types itself out (the full text is its accessible description) |
 
-Reduced motion (while respected) switches Possessed to the Quiet look. Audio and speech may stay silent
-until the user has interacted with the page; Specter does not work around the autoplay rules. Not yet
-seen in Chrome.
+Reduced motion (while respected) switches Possessed to the Quiet look. Browsers allow audio and speech
+only after the user has clicked, tapped or typed on the page. Since 0.18.1, when Possessed fires before
+that (for example on page load), sound and the whisper wait and start at the user's first click or key
+press while the scene is still showing (`whenActivated`); before 0.18.1 the browser blocked them and
+logged "The AudioContext was not allowed to start". One audio context is reused per page, so repeated
+scares keep their sound. The drone and heartbeat end with the scene (10 s at most), by design.
 
 ## Automatic findings (0.18.0)
 

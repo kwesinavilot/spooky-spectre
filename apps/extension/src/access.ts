@@ -35,7 +35,21 @@ export async function listEnabledSites(): Promise<string[]> {
  * start and whenever permissions change, so revoking access in Chrome's own
  * settings also turns detection off.
  */
-export async function syncRegistrations(): Promise<{ matches: string[] }> {
+export function syncRegistrations(): Promise<{ matches: string[] }> {
+  // Install, start-up, permission and settings events can all fire at once. Run one sync at a time, so two
+  // calls never both see "not registered" and both register (Chrome: "Duplicate script ID").
+  const run = queue.then(syncOnce, syncOnce);
+  queue = run.catch(() => ({ matches: [] }));
+  return run;
+}
+
+let queue: Promise<{ matches: string[] }> = Promise.resolve({ matches: [] });
+
+function isDuplicate(err: unknown): boolean {
+  return err instanceof Error && /duplicate script id/i.test(err.message);
+}
+
+async function syncOnce(): Promise<{ matches: string[] }> {
   const { origins = [] } = await chrome.permissions.getAll();
   const all = ALL_SITES.every((o) => origins.includes(o));
   const matches = all ? ALL_SITES : origins.filter((o) => /^https?:\/\//.test(o) && !ALL_SITES.includes(o));
@@ -57,8 +71,17 @@ export async function syncRegistrations(): Promise<{ matches: string[] }> {
     allFrames: false,
     persistAcrossSessions: true,
   };
-  if (existing.length > 0) await chrome.scripting.updateContentScripts([script]);
-  else await chrome.scripting.registerContentScripts([script]);
+  if (existing.length > 0) {
+    await chrome.scripting.updateContentScripts([script]);
+    return { matches };
+  }
+  try {
+    await chrome.scripting.registerContentScripts([script]);
+  } catch (err) {
+    // Registered meanwhile by another extension context (for example an extension page): update instead.
+    if (!isDuplicate(err)) throw err;
+    await chrome.scripting.updateContentScripts([script]);
+  }
   return { matches };
 }
 

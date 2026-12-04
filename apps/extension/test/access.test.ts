@@ -45,6 +45,13 @@ describe('syncRegistrations (task 5.7)', () => {
     expect(chromeMock.registered.size).toBe(0);
   });
 
+  it('survives several syncs at once without registering twice ("Duplicate script ID")', async () => {
+    await enableBackground();
+    chromeMock.registered.clear();
+    await Promise.all([syncRegistrations(), syncRegistrations(), syncRegistrations()]);
+    expect(chromeMock.registered.get(DETECT_SCRIPT_ID)!.matches).toEqual(ALL_SITES);
+  });
+
   it('registers only for sites enabled one by one (FR-ACC-07)', async () => {
     await enableSite('https://streamly.example/signup');
     expect(chromeMock.registered.get(DETECT_SCRIPT_ID)!.matches).toEqual(['https://streamly.example/*']);

@@ -36,6 +36,16 @@ multi-browser support, cloud sync and accounts.
 
 ## [Unreleased]
 
+### Fixed
+- "Duplicate script ID 'specter-detect'": install, start-up, permission and settings events could run the
+  detection-script sync at the same time, and two of them registered it. Syncs now run one at a time, and a
+  register that meets an existing script updates it instead. Extension test added.
+- Possessed sound and voice: when the scare fired before the user had interacted with the page, the browser
+  blocked audio ("The AudioContext was not allowed to start") and it stayed silent. Sound and the whisper
+  now wait for the first click or key press while the scene is showing. One audio context is reused per
+  page, so later scares keep their sound; the Immersive tone uses the same path. Typecheck and extension
+  tests ran; not yet heard in Chrome.
+
 ### Added
 - `docs/kiroween-submission.md`: draft Devpost write-up, how Kiro was used, demo outline and submission
   checklist, with unverified items marked. Docs only; no code changed, no tests run.
