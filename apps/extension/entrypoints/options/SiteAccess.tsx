@@ -76,15 +76,18 @@ export function SiteAccess() {
 
         {explaining ? (
           <InsetCard>
-            <p className="text-body text-fg">Before Chrome asks</p>
+            <p className="text-body text-fg">Before your browser asks</p>
             <ul className="mt-2 list-inside list-disc space-y-1 text-small text-muted">
-              <li>Chrome will say Specter can "read and change data on all websites". That is how Chrome words this permission.</li>
+              <li>
+                Your browser will say Specter can "read and change data on all websites". That is how browsers word access
+                to every site.
+              </li>
               <li>Detection runs only on this device, using rules. It never changes or clicks anything on a page.</li>
               <li>Nothing is sent anywhere until you click Analyze. Banks, health and email sites stay excluded.</li>
-              <li>You can turn this off here at any time, or in Chrome's extension settings.</li>
+              <li>You can turn this off here at any time, or in your browser's extension settings.</li>
             </ul>
             <div className="mt-3 flex gap-2">
-              <Button onClick={() => void continueToChrome()}>Continue</Button>
+              <Button onClick={() => void continueToChrome()}>Allow on all sites</Button>
               <Button variant="secondary" onClick={() => setExplaining(false)}>
                 Not now
               </Button>

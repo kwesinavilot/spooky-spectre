@@ -1,6 +1,6 @@
 ## Allow
 
-Specter has no access to sites when installed. Either turn on **background detection** in Options (Chrome will warn that Specter can "read and change data on all websites"; detection runs only on your device), or allow sites one at a time from the popup's "Specter on this site" switch.
+Specter has no access to sites when installed. Either turn on **background detection** in Options (your browser will warn that Specter can "read and change data on all websites"; detection runs only on your device), or allow sites one at a time from the popup's "Specter on this site" switch.
 
 ## Pause
 

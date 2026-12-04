@@ -2,7 +2,7 @@
 
 - Nothing leaves the device except text the user explicitly analyzes, sent to the provider they chose.
 - Show a one-time consent explaining that before the first analysis.
-- Background detection is opt-in. The onboarding step must say plainly that Chrome will warn
+- Background detection is opt-in. The onboarding step must say plainly that the browser will warn
   that Specter can "read and change data on all websites", that detection runs only on this
   device using rules, and that nothing is sent anywhere until the user clicks Analyze.
   Declining must be as easy as accepting, and the choice can be changed in Options.

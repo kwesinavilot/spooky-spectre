@@ -38,7 +38,7 @@ Specter records a consent choice only when you save it: either a click it observ
 
 ## 7. Permissions
 
-Specter asks for `activeTab`, `storage`, `sidePanel` and `scripting`, plus `alarms` and `notifications` for reminders you set: one alarm per reminder, and one notification that shows only the name, date and note you typed. Access to all sites is optional: Chrome asks only if you turn on background detection, and you can remove it in Options or in Chrome's settings.
+Specter asks for `activeTab`, `storage`, `sidePanel` and `scripting`, plus `alarms` and `notifications` for reminders you set: one alarm per reminder, and one notification that shows only the name, date and note you typed. Access to all sites is optional: your browser asks only if you turn on background detection, and you can remove it in Options or in your browser's extension settings.
 
 ## 8. Children
 

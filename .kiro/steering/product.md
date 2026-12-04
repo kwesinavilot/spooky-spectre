@@ -10,6 +10,9 @@ verdict on the site.
 
 - **Users:** everyday internet users.
 - **Tone:** calm, clear, never alarmist, a little eerie in visuals only.
+- **Browser-neutral wording.** Specter ships for Chrome first but is positioned for other browsers. In
+  user-facing text say "your browser", or name examples ("Chrome, Edge, Firefox") only where the steps
+  differ. Code comments and developer docs may name Chrome.
 - Never give legal advice. Never use the words *illegal* or *unlawful* about a clause.
 - Every finding needs a verified quote. Show what the document does NOT say.
 

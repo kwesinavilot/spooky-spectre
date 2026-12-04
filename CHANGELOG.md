@@ -53,6 +53,10 @@ multi-browser support, cloud sync and accounts.
   were announced only to other extension pages, never to the page that made them. Extension test added.
 
 ### Changed
+- Browser-neutral wording: user-facing text says "your browser" instead of Chrome (Options, the
+  unsupported-page reason, help articles, the Privacy page), and names Chrome, Edge and Firefox only where
+  steps differ. The rule is in the product steering. Options "Continue" is now "Allow on all sites". Help
+  tests ran.
 - Ask input is a small text area with a send button (Enter sends, Shift+Enter for a new line); the long
   Ask button is gone. The header shows "Choose a model" when no model is chosen.
 - Graveyard, Reminders and Your data buttons show an icon before the label (Open, Compare, Delete, Record

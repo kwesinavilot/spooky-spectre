@@ -37,7 +37,7 @@ export function describePage(
   }
   const host = url.hostname.replace(/^www\./, '');
   if (host === 'chromewebstore.google.com' || (host === 'chrome.google.com' && url.pathname.startsWith('/webstore'))) {
-    return { access: 'unsupported', host, reason: 'Chrome does not let extensions read the Web Store.' };
+    return { access: 'unsupported', host, reason: "Browsers do not let extensions read their own extension store." };
   }
   if (/\.pdf$/i.test(url.pathname)) {
     return { access: 'unsupported', host, reason: 'PDF agreements are not supported yet.' };
