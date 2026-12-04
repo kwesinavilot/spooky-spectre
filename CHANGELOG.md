@@ -35,6 +35,11 @@ multi-browser support, cloud sync and accounts.
 
 ## [Unreleased]
 
+## [0.17.1] - 2026-10-31
+
+Fixes from the user's walkthrough. Checks: lint clean; core 164, ai 32 and extension 87 tests passed;
+typecheck clean; production build succeeded. Not yet tried in Chrome.
+
 ### Fixed
 - Onboarding step 5 now lists the provider's models after Test connection and saves the choice; step 6
   says "No model chosen" instead of "Connected" when none is picked. Step 5 adds "Review excerpts before
