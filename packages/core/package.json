@@ -9,6 +9,7 @@
     "./detect": "./src/detect/index.ts",
     "./extract": "./src/extract/index.ts",
     "./privacy": "./src/privacy.ts",
+    "./onDevice": "./src/onDevice/index.ts",
     "./contrast": "./src/contrast.ts",
     "./tokens": "./src/tokens.ts"
   },

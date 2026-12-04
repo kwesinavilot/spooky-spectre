@@ -15,3 +15,4 @@ export * from './compare';
 export * from './markdown';
 export * from './reminders';
 export * from './signs';
+export * from './onDevice';

@@ -25,6 +25,13 @@ export type Category = z.infer<typeof Category>;
 export const Effect = z.enum(['whisper', 'hand', 'haunting', 'possession']);
 export type Effect = z.infer<typeof Effect>;
 
+/**
+ * How theatrical Specter is on the page (design steering §5). Possessed (Spec 15) is opt-in and adds
+ * flashing, sound and jump scares on top of Immersive.
+ */
+export const EffectLevel = z.enum(['possessed', 'immersive', 'subtle', 'quiet']);
+export type EffectLevel = z.infer<typeof EffectLevel>;
+
 export const Evidence = z
   .object({
     sectionId: z.string().min(1),
@@ -50,6 +57,11 @@ export const ClauseFinding = z.object({
   suggestedQuestions: z.array(z.string()),
   effect: Effect,
   verified: z.boolean(),
+  /**
+   * Who read the clause (Spec 15): `ai`, or `rules` for on-device findings. The quote is exact either way;
+   * rules findings are labelled "Found on device". Absent means AI (findings saved before 0.18.0).
+   */
+  source: z.enum(['ai', 'rules']).optional(),
 });
 export type ClauseFinding = z.infer<typeof ClauseFinding>;
 
