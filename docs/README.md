@@ -11,6 +11,7 @@ today; plans live in `.kiro/specs/`, and user-facing help lives in `packages/hel
 | [Effects and scares](effects.md) | Ghosts, Possession, Resurrection and their limits |
 | [The Graveyard](graveyard.md) | Saved agreements, versions, the consent ledger and your data (Spec 8) |
 | [Version comparison](versions.md) | Changes, Recheck, Explain changes and Resurrection (Spec 9) |
+| [Signs worth checking](signs.md) | On-device signs of copied pages and look-alike addresses, and Look closer with AI (Spec 14) |
 | [Reminders](reminders.md) | User-dated reminders, alarms and notifications (Spec 11) |
 | [Help Center](help.md) | Help articles, Terms, Privacy, Disclaimer, What's new, coach marks (Spec 12) |
 | [Accessibility and performance](accessibility.md) | The Spec 13 audit: automated checks, fixes, sizes, manual checks left |

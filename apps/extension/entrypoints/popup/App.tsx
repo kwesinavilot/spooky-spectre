@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { hasStrongSign } from '@specter/core';
 import { Button, Chip, Icon, IconButton, Link, Logo, Toggle } from '@specter/ui';
 import { describePage, type PageInfo } from '../../src/pageInfo';
 import { openTab } from '../../src/nav';
@@ -125,6 +126,7 @@ function StatusChip({ info, state, paused }: { info: PageInfo; state: TabState |
   if (info.access === 'excluded') return <Chip>Excluded</Chip>;
   if (info.access === 'unsupported') return <Chip>Unsupported page</Chip>;
   if (paused) return <Chip>Paused</Chip>;
+  if (state?.result && hasStrongSign(state.result.pageSigns)) return <Chip variant="medium">Signs worth checking</Chip>;
   if (state?.result && state.result.kinds.length > 0) return <Chip variant="medium">Review available</Chip>;
   if (state?.result) return <Chip>Quiet</Chip>;
   return <Chip>Not checked</Chip>;
@@ -152,6 +154,18 @@ function Body({ info, state, paused }: { info: PageInfo; state: TabState | null;
       <div>
         <h1 className="text-h3 font-semibold">Paused on this site</h1>
         <p className="text-small text-muted">Turn Specter back on below when you want it to look here.</p>
+      </div>
+    );
+  }
+  if (state?.result && hasStrongSign(state.result.pageSigns)) {
+    const count = state.result.pageSigns?.length ?? 0;
+    return (
+      <div>
+        <h1 className="text-h3 font-semibold">Signs worth checking</h1>
+        <p className="text-small text-muted">
+          Specter noticed {count} {count === 1 ? 'thing' : 'things'} about this page to check before you type
+          anything. Found on your device; nothing was sent.
+        </p>
       </div>
     );
   }

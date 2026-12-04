@@ -9,6 +9,17 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '0.17.0',
+    date: '2026-10-31',
+    summary: 'Signs worth checking: what Specter notices about a page before you type into it.',
+    highlights: [
+      { title: 'Look-alike addresses.', text: 'Addresses that copy a well-known company, one character at a time.' },
+      { title: 'Sign-in pages.', text: 'A company name on a page that asks for a password at an address it does not use.' },
+      { title: 'Signs, not verdicts.', text: 'Specter says what it saw. Whether to trust a site stays your call.' },
+      { title: 'Look closer with AI.', text: 'Optional, previewed, and sent only when you press Send.' },
+    ],
+  },
+  {
     version: '0.16.0',
     date: '2026-10-31',
     summary: 'Reminders for the dates you choose, and a little more control.',

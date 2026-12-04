@@ -143,6 +143,53 @@ export const ActionControl = z.object({
 });
 export type ActionControl = z.infer<typeof ActionControl>;
 
+/**
+ * A sign worth checking on a page (Spec 14). Rules only, on the device. A sign is never a verdict: it
+ * names what was seen (an address, a field type, a short quoted phrase) so the user can check it.
+ * Never holds field values or page body text.
+ */
+export const PageSignKind = z.enum([
+  'lookalike_domain',
+  'brand_in_domain',
+  'brand_mismatch_login',
+  'punycode_domain',
+  'insecure_login',
+  'form_posts_elsewhere',
+  'secret_request',
+  'link_text_mismatch',
+]);
+export type PageSignKind = z.infer<typeof PageSignKind>;
+
+export const PageSign = z.object({
+  kind: PageSignKind,
+  /** `strong` signs light the toolbar dot; `moderate` ones only appear in the Page tab. */
+  strength: z.enum(['strong', 'moderate']),
+  /** The page's own domain. */
+  domain: z.string().max(253),
+  /** Brand name, for example "PayPal", when the sign is about one. */
+  brand: z.string().max(40).optional(),
+  /** One of the brand's own domains, for comparison. */
+  brandDomain: z.string().max(253).optional(),
+  /** Where a form sends, or where a link goes. */
+  target: z.string().max(253).optional(),
+  /** Which sensitive field the page has. Only its presence is read, never its value. */
+  field: z.enum(['password', 'card', 'secret']).optional(),
+  /** A short quoted phrase or link text from the page. */
+  quote: z.string().max(120).optional(),
+});
+export type PageSign = z.infer<typeof PageSign>;
+
+/** The AI's reading of the signs (Spec 14 R4). Each point cites `sign:<n>` or `page:<sectionId>` passages. */
+export const PageInvestigation = z.object({
+  summary: z.string().max(1200),
+  points: z
+    .array(z.object({ text: z.string().min(1).max(600), citations: z.array(z.string().max(80)).max(6) }))
+    .max(8),
+  checks: z.array(z.string().max(300)).max(5).default([]),
+  notStated: z.array(z.string().max(300)).max(5).default([]),
+});
+export type PageInvestigation = z.infer<typeof PageInvestigation>;
+
 export const Unreadable = z.object({
   where: z.enum(['closed_shadow_root', 'cross_origin_frame']),
   note: z.string(),
@@ -162,6 +209,8 @@ export const DetectionResult = z.object({
   isPdf: z.boolean(),
   confidence: z.number().min(0).max(1),
   detectedAt: z.string().datetime(),
+  /** Signs worth checking (Spec 14). Absent in results from before 0.17.0. */
+  pageSigns: z.array(PageSign).max(8).optional(),
 });
 export type DetectionResult = z.infer<typeof DetectionResult>;
 

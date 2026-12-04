@@ -51,6 +51,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
   // Trust and safety
   { slug: 'how-verification-works', title: 'How Specter checks every quote', category: 'Trust and safety', description: 'Evidence or silence.' },
   { slug: 'what-specter-cannot-know', title: 'What Specter cannot know', category: 'Trust and safety', description: 'Its limits, said plainly.' },
+  { slug: 'signs-worth-checking', title: 'Signs worth checking on a page', category: 'Trust and safety', description: 'Copied sign-in pages and look-alike addresses.' },
   { slug: 'privacy-leaves-device', title: 'What leaves your device', category: 'Trust and safety', description: 'Only what you analyze, to the provider you chose.' },
   { slug: 'not-legal-advice', title: 'Not legal advice', category: 'Trust and safety', description: 'Specter explains; it does not advise.' },
 ];

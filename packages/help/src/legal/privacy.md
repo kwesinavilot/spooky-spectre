@@ -6,6 +6,7 @@ Specter works on your device. Nothing leaves it except the text you choose to an
 
 - **When you open it on a page, or with background detection on,** it looks for agreements and cookie banners using rules on your device: titles, headings, button labels and link text.
 - **When you press Analyze agreement,** it reads the text of the agreement you chose.
+- **Where it looks for agreements, it also looks for signs worth checking,** such as a look-alike address or a sign-in form that sends elsewhere. It notes only that a password or card field is there, the page's address, form destinations and link addresses. Nothing is sent.
 - **It never reads** password fields, payment fields or the values you type into forms.
 - **It skips excluded sites** (banks, health and email services by default, plus any you add) and sites you paused.
 
@@ -19,7 +20,7 @@ Nothing else is kept. Analysis results stay in memory until you save them.
 
 ## 4. What leaves your device
 
-- **To your AI provider,** only after you press Analyze agreement, Ask or Explain changes: the selected excerpts, within the token budget you set. You can preview them first.
+- **To your AI provider,** only after you press Analyze agreement, Ask, Explain changes, or Send after Look closer with AI: the selected excerpts, within the token budget you set. You can preview them first.
 - **To a linked policy page,** only during an analysis you started, if you allowed reading linked policies: one request for that page, without your cookies. The response is not stored.
 
 Nothing is sent to Naviware.

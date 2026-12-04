@@ -5,6 +5,7 @@ import { findBanner, type BannerMatch } from './banner';
 import { findPolicyLinks } from './links';
 import { scorePageKinds } from './pageKind';
 import { findActionControls, hasConsentCheckbox, hasSubscriptionTerms } from './forms';
+import { detectSigns } from '../signs';
 
 export { findBanner, type BannerMatch } from './banner';
 export {
@@ -117,6 +118,8 @@ export function detectPage(doc: Document, pageUrl: string, opts: DetectOptions =
       isPdf: false,
       confidence,
       detectedAt,
+      // Signs worth checking (Spec 14): independent of agreements, so a page can have signs and no kinds.
+      pageSigns: detectSigns(doc, elements, pageUrl),
     },
   };
 }

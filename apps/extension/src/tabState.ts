@@ -1,4 +1,4 @@
-import { DESIGN_TOKENS } from '@specter/core';
+import { DESIGN_TOKENS, hasStrongSign } from '@specter/core';
 import type { PendingConsent, TabState } from './messaging';
 
 const key = (tabId: number) => `tab:${tabId}`;
@@ -30,7 +30,11 @@ export async function getTabState(tabId: number): Promise<TabState | null> {
 
 export async function setTabState(tabId: number, state: TabState): Promise<void> {
   await chrome.storage.session.set({ [key(tabId)]: state });
-  await setBadge(tabId, !state.excluded && (state.result?.kinds.length ?? 0) > 0);
+  // The same dot for an agreement and for strong signs worth checking (Spec 14 R3.1); never a count or a color.
+  await setBadge(
+    tabId,
+    !state.excluded && ((state.result?.kinds.length ?? 0) > 0 || hasStrongSign(state.result?.pageSigns)),
+  );
 }
 
 export async function clearTabState(tabId: number): Promise<void> {

@@ -6,7 +6,7 @@ import {
   estimateTokens,
   SYSTEM_PROMPT,
 } from '@specter/ai';
-import { findCandidates, type DetectionResult, type ExtractedDocument } from '@specter/core';
+import { findCandidates, hasStrongSign, type DetectionResult, type ExtractedDocument } from '@specter/core';
 import { Button, Card, Chip, InsetCard, OptionCard, ProgressStepper } from '@specter/ui';
 import { runAnalysis } from '../../src/analysisRunner';
 import { useFindings } from '../../src/findingsStore';
@@ -29,6 +29,7 @@ import { openTab } from '../../src/nav';
 import { useSettings } from '../../src/store/settings';
 import { useSidePanel } from '../../src/store/sidepanel';
 import { PageExtras } from './PageExtras';
+import { SignsCard } from './SignsCard';
 import { CoachMark } from '../../src/ui/CoachMark';
 import { previousFor } from '../../src/versions';
 
@@ -313,13 +314,16 @@ export function PageTab() {
   );
 }
 
-function Host({ url, chip }: { url: string; chip: ReactNode }) {
-  let host = '';
+function hostOf(url: string): string {
   try {
-    host = new URL(url).hostname.replace(/^www\./, '');
+    return new URL(url).hostname.replace(/^www\./, '');
   } catch {
-    host = '';
+    return '';
   }
+}
+
+function Host({ url, chip }: { url: string; chip: ReactNode }) {
+  const host = hostOf(url);
   return (
     <div className="mb-3 flex items-center justify-between gap-2">
       <span className="truncate font-mono text-small text-muted">{host || 'This page'}</span>
@@ -489,7 +493,15 @@ function Body(props: {
       <Card>
         <Host
           url={url}
-          chip={found ? <Chip variant="medium">Review available</Chip> : <Chip>Quiet</Chip>}
+          chip={
+            found ? (
+              <Chip variant="medium">Review available</Chip>
+            ) : hasStrongSign(result.pageSigns) ? (
+              <Chip variant="medium">Signs worth checking</Chip>
+            ) : (
+              <Chip>Quiet</Chip>
+            )
+          }
         />
         {found ? (
           <>
@@ -542,6 +554,10 @@ function Body(props: {
       </Card>
 
       {found ? <CoachMark id="page-analyze" /> : null}
+
+      {tab && (result.pageSigns?.length ?? 0) > 0 ? (
+        <SignsCard signs={result.pageSigns ?? []} tabId={tab.id} host={hostOf(url)} />
+      ) : null}
 
       {result.kinds.includes('cookie_banner') ? <CookieCard result={result} /> : null}
 

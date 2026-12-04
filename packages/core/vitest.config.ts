@@ -12,6 +12,7 @@ export default defineConfig({
     environmentMatchGlobs: [
       ['test/detect/**', 'happy-dom'],
       ['test/extract/**', 'happy-dom'],
+      ['test/signs/**', 'happy-dom'],
     ],
   },
 });

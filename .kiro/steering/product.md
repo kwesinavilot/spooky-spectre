@@ -4,7 +4,9 @@ Positioning: *Specter — The things you agree to online shouldn't come back to 
 Panel subtitle: *Your digital sixth sense.* Onboarding headline: *See what haunts your digital life.*
 
 Specter is a browser companion with three jobs: **see the invisible, explain the consequences,
-remember the agreement.** It is not a scam detector and does not put ghosts on every site.
+remember the agreement.** It is not a scam detector and does not put ghosts on every site. Since
+v0.17.0 it also shows **Signs worth checking** (Spec 14): what it noticed about a page, never a
+verdict on the site.
 
 - **Users:** everyday internet users.
 - **Tone:** calm, clear, never alarmist, a little eerie in visuals only.
@@ -45,9 +47,25 @@ In: Chrome extension and side panel, cookie banner detection, terms and privacy 
 extraction, AI explanations with source citations, Spectral Vision highlights, saving agreement
 snapshots locally, comparing two agreement versions, consent search over saved records.
 
-Later (do not build in MVP): automatic monitoring of saved policies across websites,
-subscription and trial reminders, scam and phishing investigation, multi-browser support,
-cloud sync and accounts, hosted AI and paid tiers.
+Brought forward at the user's request: reminders for dates the user enters (Spec 11, v0.16.0) and
+Signs worth checking (Spec 14, v0.17.0).
+
+Later (do not build yet): automatic monitoring of saved policies across websites, a remote
+blocklist or reputation service, multi-browser support, cloud sync and accounts, hosted AI and
+paid tiers.
+
+## Signs worth checking (Spec 14)
+
+- **Signs, not verdicts.** Say what was seen: "The address looks like paypal.com", "This form
+  sends what you type to another site". Never say a site is a scam, fake, fraudulent, genuine,
+  safe or unsafe, and never call a merchant fraudulent.
+- **Rules on the device**, wherever agreement detection runs. Excluded sites are skipped. Password
+  and card fields are noticed by type only; their values are never read.
+- **AI only on a click.** "Look closer with AI" shows what will be sent and sends only on Send.
+  AI points that pass judgement on the site are dropped.
+- **Quiet indicator, no scares.** Strong signs light the same toolbar dot as an agreement. No
+  Possession, vignette or ghosts for signs: they are heuristics, and Specter never scares on a guess.
+- **Never block.** The page and its buttons always work.
 
 ## Scares
 

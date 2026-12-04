@@ -26,13 +26,24 @@ Spec roadmap:
 | 11 | Reminders | Brought forward | Done in v0.16.0 (`.kiro/specs/specter/reminders`), at the user's request. Chrome check by the user still open |
 | 12 | Help Center and coach marks | MVP | Done in v0.15.0 (`.kiro/specs/specter/help-center`). Chrome check by the user still open; legal text not yet reviewed by a lawyer |
 | 13 | Accessibility, polish and performance | MVP | Done in v0.15.0 (`.kiro/specs/specter/accessibility-polish`). Manual keyboard, screen reader and zoom checks by the user still open |
+| 14 | Signs worth checking (scam and phishing signs, no verdicts) | Brought forward | Done in v0.17.0 (`.kiro/specs/specter/page-signs`), at the user's request. Chrome check by the user still open |
 
-Later, outside the MVP: automatic monitoring of saved policies, subscription reminders, scam and
-phishing investigation, multi-browser support, cloud sync and accounts.
+Later: automatic monitoring of saved policies, a remote blocklist or reputation service,
+multi-browser support, cloud sync and accounts.
 
 ---
 
 ## [Unreleased]
+
+### Added
+- Signs worth checking (Spec 14): on-device rules notice look-alike addresses of 22 commonly copied brands,
+  brand names inside other addresses, a brand shown on a sign-in page it does not own, international
+  characters in the address, sign-in or card fields without a secure connection, forms sending them to
+  another site, requests for a recovery phrase, private key or PIN, and links naming one site but going to
+  another. Strong signs light the toolbar dot; the popup and the Page tab list them. Each sign says what was
+  seen, never a verdict. Optional "Look closer with AI" previews the signs and page passages and sends only
+  on Send; uncited points and verdict words are dropped. No on-page effects. Help article, Privacy page,
+  product and design steering updated. Core, ai and extension tests ran; not yet checked in Chrome.
 
 ## [0.16.0] - 2026-10-31
 

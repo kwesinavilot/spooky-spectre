@@ -290,6 +290,14 @@ Layout: header, scrolling body, bottom nav (Page, Findings, Ask, History). Heade
 - **Consent history** (not yet designed): a ledger separate from documents. Columns: date, domain, choice (accepted / rejected / customized / unknown), provenance chip (`Observed click` or `User confirmed`), linked version if any. Never mark an entry as proof; caption: "A record is a note, not legal proof." Adding an entry is a form with explicit choice and optional note, saved as `user_confirmed`.
 - **Recheck**: manual only. Extracts the current page, creates a new version, then opens Changes. Identical hash shows "No changes in the text."
 
+### G. Signs worth checking (side panel Page tab, Spec 14)
+- One card, "Signs worth checking", shown when rules noticed any sign. Medium border when a sign is strong.
+- Each sign: title (what was seen), one sentence of detail, a chip: `Check this` (medium) or `Worth a look` (neutral). Chip `Limited · on-device only` in the header.
+- Caption: "Signs, not a verdict. Specter can't tell who runs a site. If you're unsure, type the company's address yourself."
+- **Look closer with AI** (secondary): reads the page on the device, shows what will be sent, sends on **Send**. Answers cite `Sign n` or a page section; "You can check" lists actions; "Not stated" as usual.
+- Popup: strong signs show the chip "Signs worth checking". Badge: the same medium dot, never a number.
+- No on-page effects for signs. The banned words in section 11 apply, plus "fake", "fraud", "phishing" and "legitimate" about a site.
+
 ### F. Utility pages (full-page tab, 960 wide)
 Top bar: logo and nav (Help, Terms, Privacy, Disclaimer, What's new), current page underlined in `--ghost`.
 - **Help**: search, three quick-start cards, FAQ as `<details>` accordion, contact card. Include entries for cookie banners in frames, partial coverage, key storage and the Quiet mode.
