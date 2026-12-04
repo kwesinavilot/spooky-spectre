@@ -35,6 +35,10 @@ multi-browser support, cloud sync and accounts.
 
 ## [Unreleased]
 
+### Fixed
+- Onboarding step 6: Finish is the primary button, comes first and takes focus; Open the Streamly demo is
+  secondary. Typecheck and extension tests ran.
+
 ### Changed
 - The toolbar icon is the Specter ghost (filled `--ghost`, `--bg` eyes, rounded `--surface` tile) instead
   of the default WXT icon, at 16, 32, 48, 96 and 128 px. Drawn by `node scripts/make-icons.mjs`, which needs

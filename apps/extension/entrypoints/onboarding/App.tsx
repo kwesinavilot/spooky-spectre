@@ -61,7 +61,12 @@ export default function App() {
   }, [providerId]);
 
   // Move focus to the new step's heading so keyboard and screen-reader users follow along.
+  // On the last step Finish takes focus, so Enter completes setup.
   useEffect(() => {
+    if (step === TOTAL) {
+      document.getElementById('onboarding-finish')?.focus();
+      return;
+    }
     const h = heading.current?.querySelector('h1') as HTMLElement | null;
     h?.setAttribute('tabindex', '-1');
     h?.focus();

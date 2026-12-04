@@ -643,11 +643,11 @@ export function Step6({ state, onDemo, onFinish }: { state: OnboardingState; onD
           </dl>
         </Card>
         <div className="flex flex-wrap gap-3">
-          <Button onClick={onDemo}>
-            Open the Streamly demo <Icon name="arrow" />
+          <Button id="onboarding-finish" onClick={onFinish}>
+            <Icon name="check" /> Finish
           </Button>
-          <Button variant="quiet" onClick={onFinish}>
-            Finish
+          <Button variant="secondary" onClick={onDemo}>
+            Open the Streamly demo <Icon name="arrow" />
           </Button>
         </div>
       </div>
