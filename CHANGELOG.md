@@ -35,6 +35,11 @@ multi-browser support, cloud sync and accounts.
 
 ## [Unreleased]
 
+### Changed
+- The toolbar icon is the Specter ghost (filled `--ghost`, `--bg` eyes, rounded `--surface` tile) instead
+  of the default WXT icon, at 16, 32, 48, 96 and 128 px. Drawn by `node scripts/make-icons.mjs`, which needs
+  no dependencies. Build ran.
+
 ## [0.17.1] - 2026-10-31
 
 Fixes from the user's walkthrough. Checks: lint clean; core 164, ai 32 and extension 87 tests passed;

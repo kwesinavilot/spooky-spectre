@@ -72,4 +72,17 @@ steering §3. Every interactive part is a real `button`, `input`, `select`, `a` 
 Deviation from the steering: `Segmented` segments are 44px high instead of 40px, so every target
 meets the 44px minimum.
 
+## Toolbar icon
+
+`apps/extension/public/icon/{16,32,48,96,128}.png` are drawn by `node scripts/make-icons.mjs` (no
+dependencies): the ghost glyph filled in `--ghost` with `--bg` eyes on a rounded `--surface` tile, so it
+stays visible on light and dark toolbars. Filled rather than stroked, because a 1.8 stroke disappears at
+16 px. Replaced the default WXT icon in 0.17.2.
+
+## Side panel layout
+
+The panel root is fixed to the viewport: the header and the bottom nav never scroll; only the body does.
+On Ask, the composer is sticky at the bottom of the body, just above the nav, and the thread scrolls to
+the newest turn. Before 0.17.2 the whole panel could scroll, carrying the nav up with it.
+
 Not built yet: `FindingCard` (Spec 6) and `MiniChrome` (onboarding, Spec 7).
