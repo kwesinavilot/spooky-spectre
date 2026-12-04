@@ -16,6 +16,7 @@ today; plans live in `.kiro/specs/`, and user-facing help lives in `packages/hel
 | [Help Center](help.md) | Help articles, Terms, Privacy, Disclaimer, What's new, coach marks (Spec 12) |
 | [Accessibility and performance](accessibility.md) | The Spec 13 audit: automated checks, fixes, sizes, manual checks left |
 | [Privacy model](privacy.md) | What is read, what is stored, what leaves the device |
+| [Kiroween submission](kiroween-submission.md) | Devpost write-up draft, how Kiro was used, demo outline and submission checklist |
 | [Development](development.md) | Setup, commands, tests, demo pages and known tooling issues |
 
 Status: Specs 1 to 13 are built. Spec 11 (reminders) was brought forward from post-MVP in v0.16.0. The manual Chrome

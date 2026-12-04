@@ -36,6 +36,10 @@ multi-browser support, cloud sync and accounts.
 
 ## [Unreleased]
 
+### Added
+- `docs/kiroween-submission.md`: draft Devpost write-up, how Kiro was used, demo outline and submission
+  checklist, with unverified items marked. Docs only; no code changed, no tests run.
+
 ## [0.18.0] - 2026-10-31
 
 Spec 15 (Possessed mode and automatic findings) closed, built for Kiroween at the user's request. The
