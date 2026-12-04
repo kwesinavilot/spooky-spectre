@@ -9,7 +9,7 @@ import {
   type SavedVersion,
   type SearchHit,
 } from '@specter/core';
-import { AppShell, Button, Card, Chip, SearchField, SourceQuote } from '@specter/ui';
+import { AppShell, Button, Card, Chip, Icon, SearchField, SourceQuote } from '@specter/ui';
 import {
   consentsForAgreement,
   deleteAgreement,
@@ -327,16 +327,16 @@ function AgreementRow({
         </div>
         <div className="flex flex-wrap gap-2">
           <Button variant="secondary" onClick={onOpen}>
-            Open
+            <Icon name="open" /> Open
           </Button>
           {a.versionCount >= 2 ? (
             <Button variant="quiet" onClick={onCompare}>
-              Compare
+              <Icon name="compare" /> Compare
             </Button>
           ) : null}
           {!confirm ? (
             <Button variant="quiet" onClick={() => setConfirm(true)}>
-              Delete
+              <Icon name="trash" /> Delete
             </Button>
           ) : null}
         </div>
@@ -352,7 +352,7 @@ function AgreementRow({
               Cancel
             </Button>
             <Button variant="danger" onClick={() => void deleteAgreement(a.id)}>
-              Delete
+              <Icon name="trash" /> Delete
             </Button>
           </div>
         </div>
@@ -402,7 +402,7 @@ function AgreementDetail({
       <Card>
         <p className="text-fg">This agreement is no longer in the Graveyard.</p>
         <Button className="mt-3" variant="secondary" onClick={onBack}>
-          Back to agreements
+          <Icon name="back" /> Back to agreements
         </Button>
       </Card>
     );
@@ -415,7 +415,7 @@ function AgreementDetail({
   return (
     <section aria-labelledby="agreement-title" className="space-y-4">
       <Button variant="quiet" onClick={onBack}>
-        Back to agreements
+        <Icon name="back" /> Back to agreements
       </Button>
       <Card>
         <h2 id="agreement-title" tabIndex={-1} className="text-h3 font-semibold">
@@ -455,7 +455,7 @@ function AgreementDetail({
               ))}
             </div>
             <Button className="mt-3" variant="secondary" onClick={() => onCompare(agreement.id)}>
-              Compare versions
+              <Icon name="compare" /> Compare versions
             </Button>
           </fieldset>
         </Card>
@@ -495,7 +495,7 @@ function AgreementDetail({
           <h3 className="text-h4 font-semibold">Your choices for this agreement</h3>
           {!recording ? (
             <Button variant="secondary" onClick={() => setRecording(true)}>
-              Record my choice
+              <Icon name="record" /> Record my choice
             </Button>
           ) : null}
         </div>
@@ -532,7 +532,7 @@ function AgreementDetail({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="text-h4 font-semibold">Reminders</h3>
           <Button variant="secondary" onClick={() => onRemind(agreement.id)}>
-            Add a reminder
+            <Icon name="bell" /> Add a reminder
           </Button>
         </div>
         <p className="mt-2 text-small text-muted">
@@ -543,7 +543,7 @@ function AgreementDetail({
       <Card variant="dashed">
         {!confirm ? (
           <Button variant="danger" onClick={() => setConfirm(true)}>
-            Delete this agreement
+            <Icon name="trash" /> Delete this agreement
           </Button>
         ) : (
           <div role="group" aria-label="Confirm delete">
@@ -561,7 +561,7 @@ function AgreementDetail({
                   void deleteAgreement(agreement.id).then(onBack);
                 }}
               >
-                Delete
+                <Icon name="trash" /> Delete
               </Button>
             </div>
           </div>
@@ -623,7 +623,7 @@ function ConsentHistory({
         </h2>
         {!adding ? (
           <Button variant="secondary" onClick={() => setAdding(true)}>
-            Add entry
+            <Icon name="plus" /> Add entry
           </Button>
         ) : null}
       </div>
@@ -684,7 +684,7 @@ function ConsentRow({
         </div>
         {!confirm ? (
           <Button variant="quiet" onClick={() => setConfirm(true)}>
-            Delete
+            <Icon name="trash" /> Delete
           </Button>
         ) : (
           <div className="flex gap-2" role="group" aria-label="Confirm delete">
@@ -692,7 +692,7 @@ function ConsentRow({
               Cancel
             </Button>
             <Button variant="danger" onClick={() => void deleteConsent(c.id)}>
-              Delete record
+              <Icon name="trash" /> Delete record
             </Button>
           </div>
         )}
@@ -739,7 +739,7 @@ function SearchResults({
                       {h.snippet ? <p className="mt-2 font-mono text-small text-fg">{h.snippet}</p> : null}
                     </div>
                     <Button variant="secondary" onClick={() => onOpen(a.id)}>
-                      Open
+                      <Icon name="open" /> Open
                     </Button>
                   </div>
                 </Card>

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { deleteAllSummary, formatBytes } from '@specter/core';
-import { Button } from '@specter/ui';
+import { Button, Icon } from '@specter/ui';
 import {
   counts as readCounts,
   deleteAll,
@@ -62,10 +62,10 @@ export function DataSection({ compact = false }: { compact?: boolean }) {
       </p>
       <div className={compact ? 'mt-3 flex flex-col gap-2' : 'mt-3 flex flex-wrap gap-2'}>
         <Button variant="secondary" block={compact} onClick={() => void exportNow()} disabled={empty}>
-          Export JSON
+          <Icon name="download" /> Export JSON
         </Button>
         <Button variant="danger" block={compact} onClick={() => setConfirming(true)} disabled={empty}>
-          Delete all
+          <Icon name="trash" /> Delete all
         </Button>
       </div>
       {status ? (

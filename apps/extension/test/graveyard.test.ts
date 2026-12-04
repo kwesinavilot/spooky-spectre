@@ -12,6 +12,7 @@ import {
   listAgreements,
   listConsents,
   listVersions,
+  onGraveyardChanged,
   saveSnapshot,
 } from '../src/graveyard';
 
@@ -127,5 +128,18 @@ describe('the Graveyard store (Spec 8)', () => {
 
     await deleteAll();
     expect(await counts()).toEqual({ agreements: 0, versions: 0, consents: 0, reminders: 0 });
+  });
+
+  it('tells the page that deleted a record, not only other pages, so its list updates at once', async () => {
+    const saved = await saveSnapshot({ doc: doc('Plan renews monthly.', 'h1'), findings: [finding], analysis: 'ai' });
+    let calls = 0;
+    const stop = onGraveyardChanged(() => {
+      calls += 1;
+    });
+    await deleteAgreement(saved.agreement.id);
+    expect(calls).toBe(1);
+    stop();
+    await deleteAll();
+    expect(calls).toBe(1);
   });
 });

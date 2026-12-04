@@ -13,6 +13,7 @@ import {
 } from '@specter/core';
 import { db } from './db/database';
 import { clearReminderAlarms } from './reminders';
+import { announceChange } from './changes';
 
 /**
  * The Graveyard's storage (Spec 8). Everything here runs only after a user action: Save snapshot, Record
@@ -20,7 +21,7 @@ import { clearReminderAlarms } from './reminders';
  * are written. Nothing is logged.
  */
 
-const CHANGED = 'graveyard-changed';
+export { onGraveyardChanged } from './changes';
 
 function newId(prefix: string): string {
   const random =
@@ -30,26 +31,8 @@ function newId(prefix: string): string {
   return `${prefix}_${random}`;
 }
 
-/** Tells open Graveyard pages and the side panel to reload. */
-function announce(): void {
-  if (typeof chrome === 'undefined' || !chrome.runtime?.sendMessage) return;
-  try {
-    // Rejects when no other extension page is open; that is fine.
-    Promise.resolve(chrome.runtime.sendMessage({ type: CHANGED })).catch(() => {});
-  } catch {
-    // Same: no receiver.
-  }
-}
-
-/** Calls `cb` when saved data changes in any extension page. Returns the unsubscribe function. */
-export function onGraveyardChanged(cb: () => void): () => void {
-  const listener = (raw: unknown) => {
-    if ((raw as { type?: string })?.type === CHANGED) cb();
-    return false;
-  };
-  chrome.runtime.onMessage.addListener(listener);
-  return () => chrome.runtime.onMessage.removeListener(listener);
-}
+/** Tells this page, open Graveyard pages and the side panel to reload. */
+const announce = announceChange;
 
 /* ---------------------------------------------------------------- agreements */
 

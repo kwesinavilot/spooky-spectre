@@ -8,7 +8,7 @@ import {
   type ReminderLead,
   type SavedAgreement,
 } from '@specter/core';
-import { Button, Card, Chip } from '@specter/ui';
+import { Button, Card, Chip, Icon } from '@specter/ui';
 import { onGraveyardChanged } from '../graveyard';
 import { KIND_LABEL } from '../labels';
 import { addReminder, completeReminder, deleteReminder, listReminders } from '../reminders';
@@ -63,7 +63,7 @@ export function RemindersView({ agreements, linkTo }: { agreements: SavedAgreeme
         </h2>
         {!adding ? (
           <Button variant="secondary" onClick={() => setAdding(true)}>
-            Add reminder
+            <Icon name="plus" /> Add reminder
           </Button>
         ) : null}
       </div>
@@ -155,12 +155,12 @@ function ReminderRow({ reminder: r, agreement }: { reminder: Reminder; agreement
         <div className="flex flex-wrap gap-2">
           {r.status !== 'done' && !confirm ? (
             <Button variant="secondary" onClick={() => void completeReminder(r.id)}>
-              Mark done
+              <Icon name="check" /> Mark done
             </Button>
           ) : null}
           {!confirm ? (
             <Button variant="quiet" onClick={() => setConfirm(true)}>
-              Delete
+              <Icon name="trash" /> Delete
             </Button>
           ) : (
             <div className="flex gap-2" role="group" aria-label="Confirm delete">
@@ -168,7 +168,7 @@ function ReminderRow({ reminder: r, agreement }: { reminder: Reminder; agreement
                 Cancel
               </Button>
               <Button variant="danger" onClick={() => void deleteReminder(r.id)}>
-                Delete reminder
+                <Icon name="trash" /> Delete reminder
               </Button>
             </div>
           )}

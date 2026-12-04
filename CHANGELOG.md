@@ -35,6 +35,15 @@ multi-browser support, cloud sync and accounts.
 
 ## [Unreleased]
 
+### Fixed
+- Graveyard: deleting an agreement, a consent record or a reminder now updates the page at once. Changes
+  were announced only to other extension pages, never to the page that made them. Extension test added.
+
+### Changed
+- Graveyard, Reminders and Your data buttons show an icon before the label (Open, Compare, Delete, Record
+  my choice, Add a reminder, Mark done, Export JSON, Delete all). New icons: trash, open, compare, send,
+  bell, plus, record, download. Extension tests and typecheck ran.
+
 ## [0.17.0] - 2026-10-31
 
 Spec 14 (Signs worth checking) closed, brought forward from post-MVP at the user's request. Manual checks in

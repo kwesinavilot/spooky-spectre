@@ -320,6 +320,34 @@ const ICON_PATHS = {
   puzzle: (
     <path d="M9 4h3a2 2 0 1 1 4 0h2v4a2 2 0 1 1 0 4v4h-4a2 2 0 1 0-4 0H6v-4a2 2 0 1 0 0-4V4z" />
   ),
+  trash: (
+    <>
+      <path d="M4 7h16M10 11v6M14 11v6" />
+      <path d="M6 7l1 13h10l1-13M9 7V4h6v3" />
+    </>
+  ),
+  open: (
+    <>
+      <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" />
+      <circle cx="12" cy="12" r="3" />
+    </>
+  ),
+  compare: <path d="M8 4v16M16 4v16M4 8h4M16 16h4M4 16h4M16 8h4" />,
+  send: <path d="M21 3 10 14M21 3l-7 18-4-7-7-4z" />,
+  bell: (
+    <>
+      <path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z" />
+      <path d="M10 21h4" />
+    </>
+  ),
+  plus: <path d="M12 5v14M5 12h14" />,
+  download: <path d="M12 4v11M7 10l5 5 5-5M5 20h14" />,
+  record: (
+    <>
+      <path d="M5 4h14v16H5z" />
+      <path d="M9 9h6M9 13h6M9 17h3" />
+    </>
+  ),
 } as const;
 
 export type IconName = keyof typeof ICON_PATHS;

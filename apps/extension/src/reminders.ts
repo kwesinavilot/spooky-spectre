@@ -9,6 +9,7 @@ import {
   type ReminderLead,
 } from '@specter/core';
 import { db } from './db/database';
+import { announceChange } from './changes';
 
 /**
  * Reminders (Spec 11). The user chooses the date; Specter schedules one chrome.alarms alarm per reminder
@@ -16,20 +17,11 @@ import { db } from './db/database';
  * Nothing is sent anywhere.
  */
 
-const CHANGED = 'graveyard-changed';
-
 function newId(): string {
   return `rem_${typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : Date.now().toString(36)}`;
 }
 
-function announce(): void {
-  if (typeof chrome === 'undefined' || !chrome.runtime?.sendMessage) return;
-  try {
-    Promise.resolve(chrome.runtime.sendMessage({ type: CHANGED })).catch(() => {});
-  } catch {
-    // No other extension page is open.
-  }
-}
+const announce = announceChange;
 
 function alarmsApi(): typeof chrome.alarms | null {
   return typeof chrome !== 'undefined' && chrome.alarms ? chrome.alarms : null;

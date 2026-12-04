@@ -34,6 +34,12 @@ consent records (domain, choice, note, button label). `graveyard.html#agreement=
 its versions, the verified findings of the chosen version with quotes and sections, its consent records,
 Record my choice, and Delete. Every list of records says "A record is a note, not legal proof."
 
+Action buttons carry an icon before the label (Open, Compare, Delete, Record my choice, Add a reminder,
+Export JSON, Delete all), so the label stays for screen readers and for clarity. Every change (save,
+delete, record, reminder) refreshes the page that made it as well as other open extension pages
+(`src/changes.ts`); before 0.17.1 the page that deleted a record kept showing it until reload, because
+`runtime.sendMessage` never reaches its own sender.
+
 ## Your data
 
 The same section appears in the Graveyard, the side panel Settings and Options: counts, size used
