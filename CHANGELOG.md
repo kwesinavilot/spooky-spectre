@@ -35,6 +35,13 @@ multi-browser support, cloud sync and accounts.
 
 ## [Unreleased]
 
+## [0.17.0] - 2026-10-31
+
+Spec 14 (Signs worth checking) closed, brought forward from post-MVP at the user's request. Manual checks in
+Chrome remain for Specs 6, 8, 9, 11, 12, 13 and 14.
+Checks at release: lint clean; core 162, ai 28 and extension 86 tests passed; typecheck clean in core, ai,
+help and the extension; production build succeeded.
+
 ### Added
 - Signs worth checking (Spec 14): on-device rules notice look-alike addresses of 22 commonly copied brands,
   brand names inside other addresses, a brand shown on a sign-in page it does not own, international
