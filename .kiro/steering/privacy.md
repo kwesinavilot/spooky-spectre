@@ -1,6 +1,8 @@
 # Specter — Privacy
 
-- Nothing leaves the device except text the user explicitly analyzes, sent to the provider they chose.
+- Nothing leaves the device except text the user explicitly analyzes, sent to the provider they chose,
+  or, after the user opts in to "Analyze automatically with AI" and accepts its consent, the clauses of
+  each detected agreement, within a daily budget (Spec 15). On-device highlights send nothing.
 - Show a one-time consent explaining that before the first analysis.
 - Background detection is opt-in. The onboarding step must say plainly that the browser will warn
   that Specter can "read and change data on all websites", that detection runs only on this

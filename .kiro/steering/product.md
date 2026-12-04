@@ -19,8 +19,9 @@ verdict on the site.
 ## Product decisions
 
 - **Proactive, not intrusive.** With the user's opt-in, Specter detects agreements locally while
-  they browse and shows a small indicator. AI analysis always needs an explicit click or a
-  per-site preference.
+  they browse, marks the clauses that matter with on-device rules right away (Spec 15), and shows a
+  small indicator. AI analysis needs an explicit click, a per-site preference, or the "Analyze
+  automatically with AI" opt-in.
 - **Inform, not decide.** Specter never accepts or rejects cookies, accepts agreements, cancels
   subscriptions, or makes legal judgements for the user.
 - **Remember only what was observed.** Consent search covers only choices Specter observed or the
@@ -81,8 +82,10 @@ installed. The scare works because it is rare and true.
 - **Scare with memory.** The everyday scare is Resurrection: "You agreed to this in March. It
   changed last week." The old clause rises beside the new one when the user revisits a saved
   agreement. (Automatic monitoring is post-MVP, so for now this fires on revisit or Recheck.)
-- **Ration it.** Possession at most once per site per day and three times a day overall. A scare
-  people see constantly stops working.
+- **No daily caps (since v0.18.0).** A genuine high-impact clause always gets the full effect. The one
+  limit is once per finding per page load, so the effect does not replay as the pointer moves.
+- **Possessed (opt-in, Spec 15).** A fourth level for the brave: fires the moment a serious clause is
+  found, with flashing, sound, a whisper and jump scares. It needs a warning and an explicit yes.
 - **Never scare on a guess.** No verified quote, no scare. Every scare offers "Why am I seeing this?"
 - **Ghosts always.** Every mode has ghosts; Quiet and reduced motion keep them still.
 - **Warn, never block.** The site's buttons always work. Specter never delays or prevents a click.

@@ -44,18 +44,53 @@ again. Before 0.17.2 the button only messaged an open panel, so with the panel c
 
 Fires only when impact is high, the quote is verified, confidence is at least 0.85, and the user is
 about to act (pointer within 120px of the submit or Accept button, keyboard focus on it, or "Show on
-page"). At most once per site per day and three times a day overall.
+page"). Once per finding per page load; a repeat moment haunts the marker. The daily caps (once per site
+per day, three a day) were removed in 0.18.0 at the user's request.
 
 In Immersive mode: a vignette on the outer 12% of the screen, slow red pulses on the clause, three
 drifting ghosts, and a callout beside the button, for example "Before you press this: renews at
 GHS 120 per month (§4.2)", with "Why am I seeing this?".
 
+## Possessed (0.18.0, Spec 15)
+
+The fourth level, opt-in behind a photosensitivity warning (`src/ui/PossessedWarning.tsx`). It adds a
+trigger: the moment a qualifying finding is drawn on the page (`arrive()` in `possessionOverlay.ts`), once
+per page load, so it can fire as the page loads. The scene (`src/possessedEffects.ts`), held up to 10 s:
+
+| Effect | How |
+| --- | --- |
+| Grey drain | `backdrop-filter: grayscale brightness contrast` over the page, with an even-odd `clip-path` leaving the clause, the button and the callout in colour; recomputed each frame |
+| Lightning | White full-screen flashes at 0, 400, 800, 2600 and 3000 ms, 110 ms each: never more than three in a second (`withinFlashLimit` test). Switch: Flashing lights |
+| Lunge | A large ghost scales from 15% to 170% in 0.75 s |
+| Blood | Nine red drips grow from the top edge |
+| Dread | Dark, breathing edges |
+| Hands | Two spectral hands slide in from the sides and stop 150 px short of the button |
+| Face | A ghost face fades in behind the callout; its red pupils follow the pointer |
+| Shiver | The clause outline jitters by 1.5 px (movement, not brightness) |
+| Ghosts | Five drift across |
+| Cursor | The page cursor becomes a ghost, restored after |
+| Sound | Noise stinger with a falling tone, a beating low drone, a quickening heartbeat (Web Audio). Switch: Sound |
+| Whisper | `speechSynthesis` with a local voice, slow and low, reads the warning. Switch: Whisper the clause |
+| Callout | Red-glow border; the text types itself out (the full text is its accessible description) |
+
+Reduced motion (while respected) switches Possessed to the Quiet look. Audio and speech may stay silent
+until the user has interacted with the page; Specter does not work around the autoplay rules. Not yet
+seen in Chrome.
+
+## Automatic findings (0.18.0)
+
+When detection finds an agreement page, the content script extracts it and runs `ruleFindings`
+(`packages/core/src/onDevice`), then draws markers at once. Each finding quotes an exact clause, so it
+passes the quote check and can trigger Possession; the popover and Findings say "Found on device". With
+"Analyze automatically with AI" on, the background worker runs the AI analysis and its verified findings
+replace the on-device ones. See [Privacy model](privacy.md).
+
 ## Limits
 
-- No flashing; pulses at most once per second.
-- Nothing on page load, nothing looping, nothing appears suddenly at full size.
+- Outside Possessed: no flashing (pulses at most once per second), nothing on page load, nothing looping.
+- Possessed: never more than three flashes a second, white only; loops only while the callout is open.
 - Never over the site's buttons, form fields, the clause or the callout. The click always works.
-- Esc dismisses everything. Sound is opt-in and off by default.
+- Esc dismisses everything at once, sound and voice included.
 
 ## Sound
 

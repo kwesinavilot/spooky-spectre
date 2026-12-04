@@ -1,31 +1,25 @@
 /**
- * Possession rules (Spec 6 tasks 10 and 11; design steering 5.3). Pure functions, no DOM and no storage,
- * so the caps and trigger conditions can be tested directly. The page code asks `decideEffect` at each
- * moment of agreement and stores the counters it returns.
+ * Possession rules (Spec 6 tasks 10 and 11, Spec 15; design steering 5.3). Pure functions, no DOM and no
+ * storage, so the trigger conditions can be tested directly.
  *
- * Possession fires only when all four hold: the finding is High impact, verified, at 0.85 confidence or
- * more, and a moment of agreement happens. Caps: once per finding per page load, once per site per day,
- * and three times per day across all sites. Past a cap the same finding is shown as haunting.
+ * Possession fires when the finding is High impact, its quote is verified, its confidence is at least 0.85,
+ * and a moment happens: the pointer near the agreement button, focus on it, "Show on page", or, in
+ * Possessed mode only, the moment the finding is detected. Since 0.18.0 there are no daily caps: a genuine
+ * high-impact clause always gets the full effect. The one limit is once per finding per page load, so the
+ * effect does not replay every time the pointer moves near the button. A repeat moment haunts the marker.
  */
 
 import { POSSESSION_CONFIDENCE } from '@specter/core';
+import type { EffectLevel } from '@specter/core/schema';
 
-/** How the user came to the control: pointer near it, focus on it, or "Show on page" for the finding. */
-export type Moment = 'pointer' | 'focus' | 'show';
+/**
+ * How the user came to the clause: pointer near the button, focus on it, "Show on page", or (Possessed
+ * mode) the clause was just found.
+ */
+export type Moment = 'pointer' | 'focus' | 'show' | 'detected';
 
-export const POSSESSION_DAILY_TOTAL = 3;
-export const POSSESSION_DAILY_PER_SITE = 1;
 /** The pointer zone around a detected control, in CSS pixels (design steering 5.3). */
 export const POINTER_ZONE_PX = 120;
-
-/** Counters for one local calendar day. Reset when the day changes. */
-export interface PossessionCounters {
-  /** Local date, YYYY-MM-DD. */
-  day: string;
-  total: number;
-  /** Possessions per site (origin and host only, never the full URL). */
-  sites: Record<string, number>;
-}
 
 export interface FindingForPossession {
   id: string;
@@ -35,88 +29,59 @@ export interface FindingForPossession {
 }
 
 export type Decision =
-  /** Possession fires now. Store the counters that come back. */
+  /** Possession fires now. */
   | 'possession'
-  /** The trigger was met but a cap applies: show haunting instead. */
-  | 'capped'
+  /** Already possessed on this page load: haunt the marker instead. */
+  | 'repeat'
   /** The trigger was not met: the finding keeps its base effect. */
   | 'none';
 
-/** Local calendar day as YYYY-MM-DD. */
-export function dayKey(now: Date): string {
-  const y = now.getFullYear();
-  const m = String(now.getMonth() + 1).padStart(2, '0');
-  const d = String(now.getDate()).padStart(2, '0');
-  return `${y}-${m}-${d}`;
+/** The trigger conditions, apart from the once-per-page-load rule. */
+export function meetsTrigger(f: FindingForPossession, moment: Moment | null, level: EffectLevel = 'subtle'): boolean {
+  if (moment === null) return false;
+  // Firing on detection, with no action from the user, is for Possessed mode only.
+  if (moment === 'detected' && level !== 'possessed') return false;
+  return f.concern === 'high' && f.verified === true && f.confidence >= POSSESSION_CONFIDENCE;
 }
 
-export function emptyCounters(day: string): PossessionCounters {
-  return { day, total: 0, sites: {} };
-}
-
-/**
- * Returns the stored counters for today. Anything stored for an earlier day is dropped, so the caps
- * reset at local midnight without any timer.
- */
-export function countersForDay(stored: unknown, now: Date): PossessionCounters {
-  const today = dayKey(now);
-  const s = stored as Partial<PossessionCounters> | null | undefined;
-  if (!s || s.day !== today || typeof s.total !== 'number') return emptyCounters(today);
-  return { day: today, total: s.total, sites: { ...(s.sites ?? {}) } };
-}
-
-/** The trigger conditions that do not depend on the caps. */
-export function meetsTrigger(f: FindingForPossession, moment: Moment | null): boolean {
-  return (
-    moment !== null &&
-    f.concern === 'high' &&
-    f.verified === true &&
-    f.confidence >= POSSESSION_CONFIDENCE
-  );
-}
-
-/**
- * Decides the effect for one moment of agreement.
- *
- * - `shownThisLoad` holds the finding ids that have already been possessed on this page load.
- * - The site key is the origin and host, never the path or query.
- */
+/** Decides the effect for one moment. `shownThisLoad` holds the findings already possessed on this page load. */
 export function decideEffect(
   f: FindingForPossession,
   moment: Moment | null,
-  ctx: { site: string; counters: PossessionCounters; shownThisLoad: ReadonlySet<string> },
-): { decision: Decision; counters: PossessionCounters } {
-  if (!meetsTrigger(f, moment)) return { decision: 'none', counters: ctx.counters };
-
-  const siteCount = ctx.counters.sites[ctx.site] ?? 0;
-  const capped =
-    ctx.shownThisLoad.has(f.id) ||
-    ctx.counters.total >= POSSESSION_DAILY_TOTAL ||
-    siteCount >= POSSESSION_DAILY_PER_SITE;
-  if (capped) return { decision: 'capped', counters: ctx.counters };
-
-  return {
-    decision: 'possession',
-    counters: {
-      day: ctx.counters.day,
-      total: ctx.counters.total + 1,
-      sites: { ...ctx.counters.sites, [ctx.site]: siteCount + 1 },
-    },
-  };
+  ctx: { shownThisLoad: ReadonlySet<string>; level?: EffectLevel },
+): Decision {
+  if (!meetsTrigger(f, moment, ctx.level)) return 'none';
+  return ctx.shownThisLoad.has(f.id) ? 'repeat' : 'possession';
 }
 
 /** The Possession tone: one soft chord, under a second (design steering 5.3, "Sound"). */
 export const TONE_SECONDS = 0.9;
 
 /**
- * Whether Possession plays its tone. Only when the user turned sound on, only in Immersive, and never
- * under reduced motion (which shows the Quiet look). Possession itself never fires on page load.
+ * Whether Possession plays sound. Possessed plays its own sound unless the user turned it off; Immersive
+ * plays the soft tone only when the user turned sound on. Never under reduced motion (the Quiet look).
  */
-export function shouldPlayTone(opts: { level: 'immersive' | 'subtle' | 'quiet'; reduce: boolean; soundOn: boolean }): boolean {
-  return opts.soundOn && opts.level === 'immersive' && !opts.reduce;
+export function shouldPlayTone(opts: { level: EffectLevel; reduce: boolean; soundOn: boolean }): boolean {
+  if (opts.reduce) return false;
+  if (opts.level === 'possessed') return opts.soundOn;
+  return opts.soundOn && opts.level === 'immersive';
 }
 
-/** Site key for the caps: origin plus host, e.g. "https://streamly.example". Returns "" for odd URLs. */
+/**
+ * Possessed mode's flash pattern (Spec 15): bursts of up to three flashes at 400 ms intervals, so never more
+ * than three flashes in any one second, the WCAG 2.3.1 general flash threshold. Pure white light, never
+ * saturated red, so the red-flash threshold does not apply. Times are milliseconds from the start.
+ */
+export const FLASH_TIMES_MS = [0, 400, 800, 2600, 3000];
+export const FLASH_MS = 110;
+
+/** True when no one-second window holds more than three flash starts. Used by the tests. */
+export function withinFlashLimit(times: readonly number[], perSecond = 3): boolean {
+  const sorted = [...times].sort((a, b) => a - b);
+  return sorted.every((t, i) => sorted.filter((u, j) => j >= i && u - t < 1000).length <= perSecond);
+}
+
+/** Site key: origin and host, e.g. "https://streamly.example". Returns "" for odd URLs. */
 export function siteKey(url: string): string {
   try {
     return new URL(url).origin;

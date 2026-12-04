@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { ClauseFinding, ExtractedDocument, SavePlan } from '@specter/core';
 import { Button, Card, Chip, InsetCard, SourceQuote } from '@specter/ui';
 import { sortFindings, useFindings, type AnalysisMode, type ImpactFilter } from '../../src/findingsStore';
@@ -11,6 +11,7 @@ import type { PreviousVersion } from '../../src/versions';
 import { ANALYSIS_MESSAGE, CATEGORY_LABEL, coverageLabel } from '../../src/labels';
 import { showOnPage, type ShowResult } from '../../src/showOnPage';
 import { useSidePanel, type FocusRequest } from '../../src/store/sidepanel';
+import { loadAutoFindings } from '../../src/autoFindings';
 
 const IMPACT: Record<ClauseFinding['concern'], { label: string; chip: 'high' | 'medium' | 'neutral'; card: 'high' | 'medium' | 'default' }> = {
   high: { label: 'High impact', chip: 'high', card: 'high' },
@@ -46,12 +47,23 @@ export function FindingsTab() {
   /** The popover's card, kept when the panel opened without the analysis that made it. */
   const [fromPage, setFromPage] = useState<FocusRequest | null>(null);
   const [revealId, setRevealId] = useState<string | null>(null);
+  const triedAuto = useRef<string | null>(null);
 
   // "Open in Specter": bring the finding into view, expanded and focused. Without the analysis (the panel
   // was closed, so its findings are gone), show the popover's card instead.
   useEffect(() => {
     if (!focus) return;
     const known = doc ? findings.some((f) => f.id === focus.id) : false;
+    // A newly opened panel: the page may hold automatic findings that include this one. Try once.
+    if (!known && triedAuto.current !== focus.id) {
+      triedAuto.current = focus.id;
+      void chrome.tabs.query({ active: true, currentWindow: true }).then(async ([t]) => {
+        const n = t?.id !== undefined ? await loadAutoFindings(t.id) : 0;
+        // Nothing came back: let the effect run again and fall back to the popover's card.
+        if (n === 0) useSidePanel.getState().focusFinding({ ...focus });
+      });
+      return;
+    }
     if (!known) {
       if (focus.card) setFromPage(focus);
       useSidePanel.getState().clearFocus();
@@ -113,7 +125,14 @@ export function FindingsTab() {
         <div className="mb-2 flex flex-wrap items-center gap-2">
           <Chip variant={coverage.complete ? 'ok' : 'medium'}>{coverage.text}</Chip>
           {mode === 'limited' ? <Chip>Limited · on-device only</Chip> : null}
+          {mode === 'rules' ? <Chip>Found on device</Chip> : null}
         </div>
+        {mode === 'rules' ? (
+          <p className="mb-2 text-small text-muted">
+            Found automatically by rules on this device. Every quote is exact; nothing was sent. Analyze agreement for a
+            fuller reading.
+          </p>
+        ) : null}
         <h3 className="text-h3 font-semibold">{doc.title || 'Untitled agreement'}</h3>
         <SaveSnapshot key={doc.documentHash} doc={doc} findings={findings} mode={mode} previous={previous} />
       </Card>
@@ -130,7 +149,7 @@ export function FindingsTab() {
         <LimitedCard failure={failure} candidateCount={candidateCount} />
       ) : null}
 
-      {mode === 'ai' ? (
+      {mode === 'ai' || mode === 'rules' ? (
         <>
           {live.length > 0 ? <CoachMark id="findings-show" /> : null}
           <div role="group" aria-label="Filter by impact" className="flex flex-wrap gap-2">
@@ -277,6 +296,7 @@ function FindingCard({
           <div className="mt-2 flex flex-wrap items-center gap-2">
             <span className="text-caption text-muted">{section ? `§ ${section.heading}` : 'Section not listed'}</span>
             <Chip variant="ok">Source verified</Chip>
+            {finding.source === 'rules' ? <Chip>Found on device</Chip> : null}
           </div>
           {finding.notStated.map((item, i) => (
             <p key={i} className="mt-2 text-caption text-muted">
@@ -340,7 +360,8 @@ function SaveSnapshot({
     setBusy(true);
     setError(false);
     try {
-      setPlan(await saveSnapshot({ doc, findings, analysis: mode }));
+      // On-device findings are saved with the snapshot, labelled as not from AI.
+      setPlan(await saveSnapshot({ doc, findings, analysis: mode === 'ai' ? 'ai' : 'limited' }));
     } catch {
       setError(true);
     } finally {
@@ -358,7 +379,7 @@ function SaveSnapshot({
             {busy ? 'Saving' : 'Save snapshot'}
           </Button>
           <p className="mt-2 text-caption text-muted">
-            Keeps this text{mode === 'ai' ? ' and its verified findings' : ''} on this device, so you can come back to it.
+            Keeps this text{mode !== 'limited' ? ' and its findings' : ''} on this device, so you can come back to it.
           </p>
         </>
       ) : (

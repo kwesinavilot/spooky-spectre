@@ -28,6 +28,7 @@ export function markItemFor(finding: ClauseFinding, doc: Pick<ExtractedDocument,
     confidence: finding.confidence,
     verified: finding.verified,
     section: section ? `§ ${section}` : '',
+    ...(finding.source ? { source: finding.source } : {}),
   };
 }
 

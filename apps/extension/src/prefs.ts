@@ -1,5 +1,6 @@
 // Subpath import: this file is bundled into the content script (NFR-03).
 import { DEFAULT_EXCLUDED_DOMAINS } from '@specter/core/privacy';
+import type { EffectLevel } from '@specter/core/schema';
 
 /**
  * Preferences the content script and background worker need. They live in
@@ -13,8 +14,8 @@ export interface SpecterPrefs {
   pausedDomains: string[];
   /** One-time consent to read linked policies automatically (Spec 2 requirements section 8). */
   readLinkedPolicies: boolean;
-  /** Effect level, readable by the overlay (design steering section 5). */
-  effectLevel: 'immersive' | 'subtle' | 'quiet';
+  /** Effect level, readable by the overlay (design steering section 5). Possessed is opt-in (Spec 15). */
+  effectLevel: EffectLevel;
   /** Wait for a Send press after a preview, before each analysis. Off by default: Analyze is the action. */
   previewBeforeSending: boolean;
   /** Version of the preview default. Bumped when the default changes, so the change reaches saved profiles once. */
@@ -40,6 +41,22 @@ export interface SpecterPrefs {
   respectReducedMotion: boolean;
   /** One soft tone at the start of Possession, Immersive only. Off by default (design steering 5.3). */
   possessionSound: boolean;
+  /**
+   * Possessed mode (Spec 15). Each part can be turned off on its own; all are on once the user has chosen
+   * Possessed and accepted its warning. Possessed never starts without that confirmation.
+   */
+  possessedSound: boolean;
+  possessedWhisper: boolean;
+  possessedFlashes: boolean;
+  /** Mark likely clauses on the page as soon as an agreement is detected, on the device. On by default. */
+  autoHighlights: boolean;
+  /**
+   * Send detected agreements to the AI provider without a click (Spec 15). Off until the user opts in and
+   * accepts the one-time consent.
+   */
+  autoAnalyze: boolean;
+  /** Tokens automatic analysis may use per day, across all sites. Manual analysis is not counted. */
+  autoAnalyzeDailyTokens: number;
 }
 
 /** Token budget bounds for the AI settings slider (about 4 characters per token). */
@@ -65,6 +82,12 @@ export const DEFAULT_PREFS: SpecterPrefs = {
   tokenBudget: TOKEN_BUDGET_DEFAULT,
   respectReducedMotion: true,
   possessionSound: false,
+  possessedSound: true,
+  possessedWhisper: true,
+  possessedFlashes: true,
+  autoHighlights: true,
+  autoAnalyze: false,
+  autoAnalyzeDailyTokens: 30_000,
 };
 
 const KEY = 'specterPrefs';

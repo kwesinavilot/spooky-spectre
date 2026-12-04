@@ -1,5 +1,6 @@
 import { cleanUrl, DetectionResult, domainOf } from '@specter/core';
-import type { SpecterMessage } from './messaging';
+import { sendToTab, type SpecterMessage } from './messaging';
+import { autoAnalyze } from './autoAnalysis';
 import { getPrefs } from './prefs';
 import {
   clearPendingConsent,
@@ -56,6 +57,16 @@ export async function handleBackgroundMessage(
         observedAt: new Date().toISOString(),
       });
       void chrome.runtime.sendMessage({ type: 'pending-consent-changed', tabId }).catch(() => {});
+      return undefined;
+    }
+    case 'auto-analyze': {
+      // Spec 15: only from a tab's top frame; autoAnalyze checks the opt-in, the document and the budget.
+      const tabId = sender.tab?.id;
+      if (tabId === undefined || (sender.frameId ?? 0) !== 0) return undefined;
+      void autoAnalyze(message.doc, tabId).then((out) => {
+        if (out.status !== 'done') return;
+        void sendToTab(tabId, { type: 'auto-ai-findings', documentHash: message.doc.documentHash, findings: out.findings });
+      });
       return undefined;
     }
     case 'get-pending-consent':

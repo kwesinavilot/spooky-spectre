@@ -44,13 +44,14 @@ export function Resurrection({
   const memory = previous.accepted
     ? `You recorded accepting this on ${day(previous.accepted.recordedAt)}.`
     : `You saved this on ${day(previous.before.savedAt)}.`;
-  const rise = level === 'immersive' ? 'sv-res-immersive' : level === 'subtle' ? 'sv-res-subtle' : '';
+  const big = level === 'immersive' || level === 'possessed';
+  const rise = big ? 'sv-res-immersive' : level === 'subtle' ? 'sv-res-subtle' : '';
 
   return (
     <Card variant="medium">
       <style>{CSS}</style>
       <div className="relative">
-        {level === 'immersive' ? (
+        {big ? (
           <span className="sv-res-ghost pointer-events-none absolute right-0 top-0 text-ghost" aria-hidden="true">
             <GhostGlyph size={28} />
           </span>

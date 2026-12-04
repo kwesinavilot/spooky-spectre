@@ -27,6 +27,7 @@ Spec roadmap:
 | 12 | Help Center and coach marks | MVP | Done in v0.15.0 (`.kiro/specs/specter/help-center`). Chrome check by the user still open; legal text not yet reviewed by a lawyer |
 | 13 | Accessibility, polish and performance | MVP | Done in v0.15.0 (`.kiro/specs/specter/accessibility-polish`). Manual keyboard, screen reader and zoom checks by the user still open |
 | 14 | Signs worth checking (scam and phishing signs, no verdicts) | Brought forward | Done in v0.17.0 (`.kiro/specs/specter/page-signs`), at the user's request. Chrome check by the user still open |
+| 15 | Possessed mode and automatic findings | Kiroween | Done in v0.18.0 (`.kiro/specs/specter/possessed-auto`), at the user's request. Chrome check by the user still open |
 
 Later: automatic monitoring of saved policies, a remote blocklist or reputation service,
 multi-browser support, cloud sync and accounts.
@@ -34,6 +35,29 @@ multi-browser support, cloud sync and accounts.
 ---
 
 ## [Unreleased]
+
+### Added
+- On-device rule findings in core (`ruleFindings`, `packages/core/src/onDevice`): automatic renewal, charges
+  after a trial, no refunds, cancellation deadlines, arbitration and class-action waivers and selling data
+  (high); sharing data, terms changing without notice, accounts closed at any time and broad content
+  licences (medium). Exact clause quotes, negated clauses skipped. Shared `EffectLevel` type and a `source`
+  field on findings. Core tests ran (3 new).
+- Possessed, a fourth opt-in effect level (Spec 15), behind a photosensitivity warning. It fires the moment
+  a verified, high-impact clause is found: the page drains to grey except the clause and the button, white
+  lightning (never more than three flashes a second), a lunging ghost, blood drips, hands creeping toward
+  the button, a face whose eyes follow the pointer, a shivering clause, five ghosts, a ghost cursor, a
+  stinger, drone and heartbeat, a whispered warning and a callout that types itself out. Flashing, sound and
+  the whisper each have a switch; Esc ends everything; reduced motion still switches it off.
+- Automatic findings: when an agreement is detected, its clauses are marked on the page by the on-device
+  rules without a click ("Found on device"), and the side panel shows them in Findings. Optional "Analyze
+  automatically with AI" sends detected agreements to the chosen provider from the background, with a
+  one-time consent and a daily token budget; its verified findings replace the on-device ones.
+
+### Changed
+- Possession has no daily caps any more; it keeps once per finding per page load.
+- Product, design and privacy steering updated for Possessed and automatic analysis.
+
+Checks: lint clean; core 167 and extension 83 tests passed; typecheck clean. Not yet tried in Chrome.
 
 ## [0.17.2] - 2026-10-31
 

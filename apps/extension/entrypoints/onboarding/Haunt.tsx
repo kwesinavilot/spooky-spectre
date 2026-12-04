@@ -42,8 +42,12 @@ const CSS = `
 @keyframes specter-pulse{from{box-shadow:0 0 0 0 rgba(220,70,103,.6)}to{box-shadow:0 0 0 10px rgba(220,70,103,0)}}
 .specter-vignette{position:fixed;inset:0;pointer-events:none;z-index:0;animation:specter-vignette 2.4s ease-in-out 1 both;background:radial-gradient(ellipse at center,transparent 60%,rgba(0,0,0,.55) 100%);}
 @keyframes specter-vignette{0%{opacity:0}40%{opacity:1}100%{opacity:0}}
+.specter-dread{position:fixed;inset:0;pointer-events:none;z-index:0;animation:specter-dread 3.2s ease-in-out 1 both;background:radial-gradient(ellipse at center,rgba(60,0,10,.15) 30%,rgba(0,0,0,.85) 100%);}
+@keyframes specter-dread{0%{opacity:0}30%{opacity:1}100%{opacity:0}}
+.specter-flash{position:fixed;inset:0;pointer-events:none;z-index:1;background:#fff;opacity:0;animation:specter-flash 1.2s linear 1 both;}
+@keyframes specter-flash{0%,9%,34%,43%,67%,76%,100%{opacity:0}3%,37%,70%{opacity:.8}}
 @media (prefers-reduced-motion: reduce){
-  .specter-path,.specter-tour,.specter-enter-pop,.specter-enter-grow,.specter-vignette{display:none !important;}
+  .specter-path,.specter-tour,.specter-enter-pop,.specter-enter-grow,.specter-vignette,.specter-dread,.specter-flash{display:none !important;}
   .specter-eye,.specter-sway,.specter-shimmer,.specter-pulse,.specter-rise-in{animation:none !important;}
 }
 `;
@@ -503,6 +507,16 @@ export function LevelFx({ level }: { level: Level }) {
   if (level === 'subtle') {
     return <AmbientGhosts count={1} still={false} seed={12} />;
   }
+  if (level === 'possessed') {
+    // A taste of Possessed: the screen darkens, three flashes in 1.2 s (under three a second), a swarm.
+    return (
+      <>
+        <div aria-hidden="true" className="specter-dread" />
+        <div aria-hidden="true" className="specter-flash" />
+        <AmbientGhosts count={7} still={false} seed={14} />
+      </>
+    );
+  }
   return (
     <>
       <div aria-hidden="true" className="specter-vignette" />
@@ -518,7 +532,7 @@ export function LevelFx({ level }: { level: Level }) {
  */
 export function cardEffect(level: Level, reduce: boolean): { className: string; style?: CSSProperties } {
   const shown: Level = reduce ? 'quiet' : level;
-  if (shown === 'immersive') return { className: 'specter-pulse rounded-[16px]' };
+  if (shown === 'immersive' || shown === 'possessed') return { className: 'specter-pulse rounded-[16px]' };
   if (shown === 'subtle') return { className: 'specter-shimmer rounded-[16px]' };
   return {
     className: 'rounded-[16px]',

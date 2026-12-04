@@ -7,8 +7,10 @@ export type ImpactFilter = 'all' | 'high' | 'medium' | 'low';
 /**
  * ai: the model read the agreement and findings were verified.
  * limited: no AI, or it failed. Only the count of clauses is known; nothing is explained.
+ * rules: on-device findings made automatically when the agreement was detected (Spec 15). Exact quotes;
+ * the reading is by rules, labelled "Found on device".
  */
-export type AnalysisMode = 'ai' | 'limited';
+export type AnalysisMode = 'ai' | 'limited' | 'rules';
 
 export interface FindingsSnapshot {
   doc: ExtractedDocument | null;

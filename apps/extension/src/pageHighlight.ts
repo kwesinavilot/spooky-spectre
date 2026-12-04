@@ -7,9 +7,10 @@
  * markers, popovers and callouts accept them. Esc closes the innermost open thing first. Finding text is
  * inserted as text nodes, never as HTML.
  */
+import type { EffectLevel } from '@specter/core/schema';
 import type { MarkItem } from './messaging';
 
-export type OverlayLevel = 'immersive' | 'subtle' | 'quiet';
+export type OverlayLevel = EffectLevel;
 
 const HOST_ID = 'specter-overlay-host';
 const SKIP_TAGS = new Set(['SCRIPT', 'STYLE', 'NOSCRIPT', 'TEMPLATE']);
@@ -55,6 +56,30 @@ const CSS = `
 @keyframes sv-vig-in{to{opacity:1}}
 .drift{position:fixed;pointer-events:none;color:#C7A7FF;animation:sv-drift 5s linear 1 both;}
 @keyframes sv-drift{from{left:-60px;opacity:0}15%{opacity:.7}85%{opacity:.7}to{left:100vw;opacity:0}}
+.hl.tremble{animation:sv-tremble .09s steps(2) infinite;}
+@keyframes sv-tremble{0%{transform:translate(0,0)}25%{transform:translate(1.5px,-1px)}50%{transform:translate(-1.5px,1px)}75%{transform:translate(1px,1.5px)}100%{transform:translate(-1px,-1.5px)}}
+/* Possessed (Spec 15). Everything ignores the pointer except the callout. */
+.drain{position:fixed;inset:0;pointer-events:none;backdrop-filter:grayscale(1) brightness(.45) contrast(1.25);
+  -webkit-backdrop-filter:grayscale(1) brightness(.45) contrast(1.25);opacity:0;transition:opacity .35s ease-in;}
+.drain.on{opacity:1;}
+.dread{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 45%,rgba(20,0,4,.82) 100%);
+  animation:sv-breathe 2.2s ease-in-out infinite;}
+@keyframes sv-breathe{0%,100%{opacity:.75}50%{opacity:1}}
+.flash{position:fixed;inset:0;pointer-events:none;background:#fff;opacity:0;}
+.lunge{position:fixed;left:50%;top:50%;width:60vmin;height:60vmin;margin:-30vmin 0 0 -30vmin;pointer-events:none;color:#F4EAFF;
+  animation:sv-lunge .75s cubic-bezier(.2,.9,.2,1) 1 both;filter:drop-shadow(0 0 40px rgba(220,70,103,.8));}
+@keyframes sv-lunge{0%{transform:scale(.15);opacity:0}35%{opacity:.95}100%{transform:scale(1.7);opacity:0}}
+.hand{position:fixed;width:220px;height:120px;pointer-events:none;color:rgba(230,220,255,.85);
+  filter:drop-shadow(0 0 18px rgba(0,0,0,.9));transition:transform 3.4s cubic-bezier(.4,0,.2,1),opacity .6s;}
+.face{position:fixed;width:260px;height:260px;pointer-events:none;opacity:0;color:rgba(244,234,255,.22);
+  transition:opacity 1.2s ease-out;}
+.face.on{opacity:1;}
+.face .pupil{transition:transform .12s linear;}
+.drip{position:fixed;top:0;width:10px;border-radius:0 0 6px 6px;pointer-events:none;
+  background:linear-gradient(#5a0012,#b3122e);height:0;animation:sv-drip 3.2s ease-in 1 forwards;}
+@keyframes sv-drip{to{height:var(--h);}}
+.callout.possessed{border-color:#DC4667;box-shadow:0 0 0 1px #DC4667,0 0 40px rgba(220,70,103,.55),0 18px 40px rgba(0,0,0,.6);}
+.callout.possessed .sentence{color:#FF9DB0;font-weight:600;font-size:15px;min-height:3em;}
 `;
 
 const GHOST_SVG =
@@ -187,7 +212,7 @@ function boxClass(effect: string, haunt: boolean): string {
   if (effect === 'whisper' && !haunt) return `${base} soft shimmer`;
   const pulses = haunt || effect === 'possession' || effect === 'hand' || effect === 'haunting';
   if (!pulses) return base;
-  return `${base} ${level === 'immersive' ? 'pulse-twice' : 'pulse-once'}`;
+  return `${base} ${level === 'immersive' || level === 'possessed' ? 'pulse-twice' : 'pulse-once'}`;
 }
 
 function impactClass(impact: string): string {
@@ -227,6 +252,7 @@ function buildPopover(item: MarkItem): HTMLDivElement {
   );
   // Only a finding that passed the quote check says so. A cited Ask excerpt does not.
   if (item.verified) chips.append(Object.assign(el('span', 'chip ok'), { textContent: 'Source verified' }));
+  if (item.source === 'rules') chips.append(Object.assign(el('span', 'chip neutral'), { textContent: 'Found on device' }));
   const title = el('p', 'title', item.card.title);
   const sentence = el('p', 'sentence', item.card.sentence);
 
@@ -439,6 +465,27 @@ export function markerRect(id: string): DOMRect | null {
 
 export function hasMark(id: string): boolean {
   return marks.has(id);
+}
+
+/** The clause's line boxes on screen, for effects that must leave it untouched (Possessed's grey drain). */
+export function markRects(id: string): DOMRect[] {
+  const m = marks.get(id);
+  return m ? Array.from(m.range.getClientRects()).filter((r) => r.width > 0 && r.height > 0) : [];
+}
+
+/** Makes the clause's outline shiver (Possessed). Movement only, no change in brightness. */
+export function setTremble(id: string, on: boolean): void {
+  const m = marks.get(id);
+  if (!m) return;
+  for (const b of m.boxes) b.classList.toggle('tremble', on);
+  m.container.classList.toggle('trembling', on);
+}
+
+/** Scrolls to a finding that already has a marker, for Possessed's arrival scare. */
+export function revealMark(id: string): boolean {
+  const m = marks.get(id);
+  if (!m) return false;
+  return focusMark(m.item);
 }
 
 export function openPopover(id: string): void {

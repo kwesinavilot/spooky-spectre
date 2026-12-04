@@ -17,6 +17,8 @@ import { parseOpenFinding, takePendingFinding } from '../../src/openFinding';
 import { openHelp, openTab } from '../../src/nav';
 import { getPrefs, onPrefsChanged, setPrefs, type SpecterPrefs } from '../../src/prefs';
 import { ExcludedSites } from '../../src/ui/ExcludedSites';
+import { PossessedWarning } from '../../src/ui/PossessedWarning';
+import { AutoAnalysisCard } from '../../src/ui/AutoAnalysisCard';
 import { sendToTab } from '../../src/messaging';
 import { DataSection } from '../../src/ui/DataSection';
 import { resetTips } from '../../src/tips';
@@ -151,12 +153,15 @@ function DrillIn({
 }
 
 const EFFECT_OPTIONS: { value: SpecterPrefs['effectLevel']; label: string }[] = [
+  { value: 'possessed', label: 'Possessed' },
   { value: 'immersive', label: 'Immersive' },
   { value: 'subtle', label: 'Subtle' },
   { value: 'quiet', label: 'Quiet' },
 ];
 
 const EFFECT_NOTE: Record<SpecterPrefs['effectLevel'], string> = {
+  possessed:
+    'Fires the moment a serious clause is found: the page drains to grey, lightning flashes, hands reach for the button and a voice whispers the clause.',
   immersive: 'Edge shading, pulsing outlines and ghosts that drift once during a moment of agreement.',
   subtle: 'Outlines pulse once and a ghost marker rises beside each clause. Recommended.',
   quiet: 'Outlines and ghost markers stay still. Nothing moves.',
@@ -172,6 +177,7 @@ function SettingsBody() {
   const [prefs, setLocal] = useState<SpecterPrefs | null>(null);
   const [tabInfo, setTabInfo] = useState<{ id: number; host: string | null } | null>(null);
   const [tipsReset, setTipsReset] = useState(false);
+  const [askPossessed, setAskPossessed] = useState(false);
 
   // Follow changes made by the excluded sites editor and other surfaces.
   useEffect(() => onPrefsChanged(setLocal), []);
@@ -233,22 +239,63 @@ function SettingsBody() {
           label="Effect level"
           options={EFFECT_OPTIONS}
           value={prefs.effectLevel}
-          onChange={(v) => void update({ effectLevel: v })}
-        />
-        <p className="mt-2 text-caption text-muted">{EFFECT_NOTE[prefs.effectLevel]}</p>
-        <div className="mt-4">
-          <Toggle
-            label="Sound during Possession"
-            description={
-              prefs.effectLevel === 'immersive'
-                ? 'One soft tone, under a second, when Specter warns you at the moment of agreement. Never on page load.'
-                : 'Immersive only. Choose Immersive to turn this on.'
+          onChange={(v) => {
+            // Possessed needs an explicit yes after its warning.
+            if (v === 'possessed' && prefs.effectLevel !== 'possessed') setAskPossessed(true);
+            else {
+              setAskPossessed(false);
+              void update({ effectLevel: v });
             }
-            checked={prefs.possessionSound && prefs.effectLevel === 'immersive'}
-            disabled={prefs.effectLevel !== 'immersive'}
-            onChange={(next) => void update({ possessionSound: next })}
-          />
-        </div>
+          }}
+        />
+        {askPossessed ? (
+          <div className="mt-3">
+            <PossessedWarning
+              onAccept={() => {
+                setAskPossessed(false);
+                void update({ effectLevel: 'possessed', possessedSound: true, possessedWhisper: true, possessedFlashes: true });
+              }}
+              onCancel={() => setAskPossessed(false)}
+            />
+          </div>
+        ) : null}
+        <p className="mt-2 text-caption text-muted">{EFFECT_NOTE[prefs.effectLevel]}</p>
+        {prefs.effectLevel === 'possessed' ? (
+          <div className="mt-4 space-y-3">
+            <Toggle
+              label="Flashing lights"
+              description="White lightning, under three flashes a second. Turn off if flashing light bothers you."
+              checked={prefs.possessedFlashes}
+              onChange={(next) => void update({ possessedFlashes: next })}
+            />
+            <Toggle
+              label="Sound"
+              description="A stinger, a heartbeat and a low drone. Browsers only allow sound after you have clicked or typed on the page."
+              checked={prefs.possessedSound}
+              onChange={(next) => void update({ possessedSound: next })}
+            />
+            <Toggle
+              label="Whisper the clause"
+              description="Your device's own voice reads the warning aloud. Nothing is sent."
+              checked={prefs.possessedWhisper}
+              onChange={(next) => void update({ possessedWhisper: next })}
+            />
+          </div>
+        ) : (
+          <div className="mt-4">
+            <Toggle
+              label="Sound during Possession"
+              description={
+                prefs.effectLevel === 'immersive'
+                  ? 'One soft tone, under a second, when Specter warns you at the moment of agreement.'
+                  : 'Immersive and Possessed only.'
+              }
+              checked={prefs.possessionSound && prefs.effectLevel === 'immersive'}
+              disabled={prefs.effectLevel !== 'immersive'}
+              onChange={(next) => void update({ possessionSound: next })}
+            />
+          </div>
+        )}
         <div className="mt-4">
           <Toggle
             label="Respect system reduced motion"
@@ -287,6 +334,8 @@ function SettingsBody() {
       <Card>
         <ExcludedSites />
       </Card>
+
+      <AutoAnalysisCard prefs={prefs} update={update} />
 
       <Card>
         <Toggle

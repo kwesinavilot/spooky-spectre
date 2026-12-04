@@ -23,7 +23,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
   { slug: 'what-specter-does', title: 'What Specter does and does not do', category: 'Getting started', description: 'Its three jobs, and its honest limits.' },
   { slug: 'first-analysis', title: 'Your first analysis in two minutes', category: 'Getting started', description: 'From a terms page to your first verified finding.' },
   { slug: 'pin-toolbar', title: 'Pin Specter to your browser toolbar', category: 'Getting started', description: 'Keep Specter one click away.' },
-  { slug: 'effect-levels', title: 'Immersive, Subtle and Quiet', category: 'Getting started', description: 'What each effect level shows on the page.' },
+  { slug: 'effect-levels', title: 'Possessed, Immersive, Subtle and Quiet', category: 'Getting started', description: 'What each effect level shows on the page.' },
 
   // How-tos
   { slug: 'get-api-key', title: 'How to connect an AI model', category: 'How-tos', description: 'Your own key, kept only in this browser.' },

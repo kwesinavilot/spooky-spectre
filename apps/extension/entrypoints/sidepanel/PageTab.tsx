@@ -30,6 +30,7 @@ import { useSettings } from '../../src/store/settings';
 import { useSidePanel } from '../../src/store/sidepanel';
 import { PageExtras } from './PageExtras';
 import { SignsCard } from './SignsCard';
+import { loadAutoFindings } from '../../src/autoFindings';
 import { CoachMark } from '../../src/ui/CoachMark';
 import { previousFor } from '../../src/versions';
 
@@ -118,6 +119,8 @@ export function PageTab() {
   const [notice, setNotice] = useState<string | null>(null);
   const [choice, setChoice] = useState<string | null>(null);
   const [autoLinked, setAutoLinked] = useState(false);
+  /** Findings made automatically on this page (Spec 15), shown as a shortcut to Findings. */
+  const [autoCount, setAutoCount] = useState(0);
   const current = useRef<string | null>(null);
   const abort = useRef<AbortController | null>(null);
   const reduceMotion = useSettings((s) => s.reduceMotion);
@@ -131,6 +134,7 @@ export function PageTab() {
     setAutoLinked(prefs.readLinkedPolicies);
     const info = describePage(t.url, blockedDomains(prefs));
     setTab({ id: t.id, url: t.url ?? '' });
+    setAutoCount(0);
     current.current = null;
     if (info.access !== 'supported') {
       setView({ kind: 'blocked', info });
@@ -155,6 +159,10 @@ export function PageTab() {
     const choices = documentChoices(result);
     setChoice(defaultChoice(result, choices));
     setView({ kind: 'detected', result });
+    // Spec 15: findings Specter already made on this page by itself appear without pressing Analyze.
+    void chrome.tabs.query({ active: true, currentWindow: true }).then(([t]) => {
+      if (t?.id !== undefined) void loadAutoFindings(t.id).then(setAutoCount);
+    });
   };
 
   // Load once on open, and again when the user switches tabs.
@@ -181,10 +189,14 @@ export function PageTab() {
         void load();
       }
     };
-    const onMessage = (raw: unknown) => {
+    const onMessage = (raw: unknown, sender: chrome.runtime.MessageSender) => {
       const m = raw as SpecterMessage;
       // A late detection update must not wipe an analysis in progress or its results.
       if (m.type === 'tab-state-changed' && m.tabId === tab?.id && current.current === null) void load();
+      // Automatic findings (on-device, then AI) arrived for the tab being shown.
+      if (m.type === 'auto-findings-changed' && tab && sender.tab?.id === tab.id && current.current === null) {
+        void loadAutoFindings(tab.id).then(setAutoCount);
+      }
       return false;
     };
     chrome.tabs.onUpdated.addListener(onUpdated);
@@ -286,6 +298,17 @@ export function PageTab() {
           <p className="text-small text-fg" role="status">
             {notice}
           </p>
+        </Card>
+      ) : null}
+      {autoCount > 0 && view.kind === 'detected' ? (
+        <Card variant="medium">
+          <h3 className="text-h4 font-semibold">
+            Specter already found {autoCount} {autoCount === 1 ? 'clause' : 'clauses'} on this page
+          </h3>
+          <p className="mt-1 text-small text-muted">They are marked on the page. No need to press Analyze.</p>
+          <Button className="mt-3" variant="secondary" onClick={() => useSidePanel.getState().setTab('findings')}>
+            See findings
+          </Button>
         </Card>
       ) : null}
       <Body

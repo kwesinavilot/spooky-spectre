@@ -1,4 +1,4 @@
-import type { DetectionResult, ExtractedDocument } from '@specter/core';
+import type { ClauseFinding, DetectionResult, ExtractedDocument } from '@specter/core';
 
 /** What the background worker keeps per tab, in chrome.storage.session (FR-PRV-03). */
 export interface TabState {
@@ -29,6 +29,8 @@ export interface MarkItem {
   verified: boolean;
   /** Section heading the clause is in, for the callout ("§ 4.2 Subscription and renewal"). */
   section: string;
+  /** `rules` for on-device findings (Spec 15): the popover says "Found on device". */
+  source?: 'ai' | 'rules';
 }
 
 export type ExtractTarget = 'page' | 'banner';
@@ -77,7 +79,25 @@ export type SpecterMessage =
   // background -> extension pages
   | { type: 'pending-consent-changed'; tabId: number }
   // any extension page -> others: saved data changed
-  | { type: 'graveyard-changed' };
+  | { type: 'graveyard-changed' }
+  // Spec 15, automatic findings.
+  // content script -> background: analyze this detected agreement with AI (only with the opt-in)
+  | { type: 'auto-analyze'; doc: ExtractedDocument }
+  // background -> content script: verified AI findings for the agreement it sent
+  | { type: 'auto-ai-findings'; documentHash: string; findings: ClauseFinding[] }
+  // side panel -> content script: the findings Specter made by itself on this page, if any
+  | { type: 'get-auto-findings' }
+  | { type: 'auto-findings'; result: AutoFindings | null }
+  // content script -> side panel: automatic findings for this tab changed
+  | { type: 'auto-findings-changed' };
+
+/** Findings Specter made without a click (Spec 15). Held in the content script's memory only. */
+export interface AutoFindings {
+  doc: ExtractedDocument;
+  findings: ClauseFinding[];
+  /** `rules`: on-device; `ai`: automatic AI analysis, verified. */
+  source: 'rules' | 'ai';
+}
 
 /** A click Specter observed and may offer to save. Kept per tab in session storage, never written to disk. */
 export interface PendingConsent {

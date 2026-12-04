@@ -9,11 +9,13 @@ import {
   type DetectOutcome,
 } from '@specter/core/detect';
 import { chooseRoot, extractDocument } from '@specter/core/extract';
+import { ruleFindings } from '@specter/core/onDevice';
 import { shouldAnalyze } from '@specter/core/privacy';
-import type { AgreementKind, DetectionResult } from '@specter/core/schema';
-import type { SpecterMessage } from '../src/messaging';
+import type { AgreementKind, DetectionResult, ExtractedDocument } from '@specter/core/schema';
+import type { AutoFindings, SpecterMessage } from '../src/messaging';
 import { clearAll, focusMark, markerRect, setEffectLevel, showMarks } from '../src/pageHighlight';
-import { configure, dispose, momentForFinding, setPossessionLevel } from '../src/possessionOverlay';
+import { arrive, configure, dispose, momentForFinding, setPossessionLevel } from '../src/possessionOverlay';
+import { markItemsFor } from '../src/showOnPage';
 import { blockedDomains, getPrefs } from '../src/prefs';
 
 type SpecterGlobal = typeof globalThis & { __specterLoaded?: boolean; __specterOnDemand?: boolean };
@@ -86,6 +88,8 @@ export default defineContentScript({
       const first = run();
       // FR-DET-10: banners often appear after load. Watch briefly in background mode.
       if (!onDemand) watchForLateBanners(first, run);
+      // Spec 15: find and mark the clauses that matter without waiting for a click.
+      void autoFind(first);
     });
 
     // Spec 8 R2.3: only when the user turned on "Offer to log consent choices".
@@ -185,7 +189,15 @@ function listen(current: () => Current): void {
         const count = showMarks(message.items);
         const c = current();
         const controls = 'excluded' in c || !c.outcome || c.outcome.excluded ? [] : c.outcome.result.actionControls;
-        configure({ items: message.items, controls, level: prefs.effectLevel, reduce, sound: prefs.possessionSound });
+        configure({
+          items: message.items,
+          controls,
+          level: prefs.effectLevel,
+          reduce,
+          sound: prefs.possessionSound,
+          possessed: { sound: prefs.possessedSound, whisper: prefs.possessedWhisper, flashes: prefs.possessedFlashes },
+        });
+        arrive();
         sendResponse({ type: 'marks-shown', count } satisfies SpecterMessage);
       })();
       return true;
@@ -200,6 +212,19 @@ function listen(current: () => Current): void {
         sendResponse({ type: 'highlighted', found } satisfies SpecterMessage);
       })();
       return true;
+    }
+    if (message.type === 'get-auto-findings') {
+      sendResponse({ type: 'auto-findings', result: auto } satisfies SpecterMessage);
+      return false;
+    }
+    if (message.type === 'auto-ai-findings') {
+      // Verified AI findings for the agreement this page sent: they replace the on-device ones.
+      if (!autoDoc || message.documentHash !== autoDoc.documentHash || message.findings.length === 0) return false;
+      auto = { doc: autoDoc, findings: message.findings, source: 'ai' };
+      const c = current();
+      const controls = 'excluded' in c || !c.outcome || c.outcome.excluded ? [] : c.outcome.result.actionControls;
+      void drawAuto(controls);
+      return false;
     }
     if (message.type === 'clear-highlight') {
       clearAll();
@@ -227,8 +252,68 @@ async function applyPrefs(): Promise<{ prefs: Awaited<ReturnType<typeof getPrefs
   const prefs = await getPrefs();
   const reduce = prefs.respectReducedMotion && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   setEffectLevel(prefs.effectLevel, reduce);
-  setPossessionLevel(prefs.effectLevel, reduce, prefs.possessionSound);
+  setPossessionLevel(prefs.effectLevel, reduce, prefs.possessionSound, {
+    sound: prefs.possessedSound,
+    whisper: prefs.possessedWhisper,
+    flashes: prefs.possessedFlashes,
+  });
   return { prefs, reduce };
+}
+
+/* ---------------------------------------------------------------- automatic findings (Spec 15) */
+
+/** What Specter found on this page by itself. Memory only; gone when the page unloads. */
+let auto: AutoFindings | null = null;
+/** The agreement read for automatic findings, kept while waiting for an AI answer. */
+let autoDoc: ExtractedDocument | null = null;
+let autoStarted = false;
+
+/** Draws the automatic findings, configures Possession, and tells an open side panel. */
+async function drawAuto(controls: DetectionResult['actionControls']): Promise<void> {
+  if (!auto) return;
+  const { prefs, reduce } = await applyPrefs();
+  const items = markItemsFor(auto.findings, auto.doc);
+  showMarks(items);
+  configure({
+    items,
+    controls,
+    level: prefs.effectLevel,
+    reduce,
+    sound: prefs.possessionSound,
+    possessed: { sound: prefs.possessedSound, whisper: prefs.possessedWhisper, flashes: prefs.possessedFlashes },
+  });
+  // Possessed mode does not wait for the button: the scare comes as soon as the clause is found.
+  arrive();
+  void chrome.runtime.sendMessage({ type: 'auto-findings-changed' } satisfies SpecterMessage).catch(() => {});
+}
+
+/**
+ * When an agreement is detected: read it on the device, mark the clauses that matter with the on-device
+ * rules, and, only if the user opted in to automatic AI analysis, hand the text to the background worker.
+ * Runs once per page load. Excluded and paused sites never get here (checked before any DOM read).
+ */
+async function autoFind(result: DetectionResult | undefined): Promise<void> {
+  if (autoStarted || !result) return;
+  const kind = PAGE_KINDS.find((k) => result.kinds.includes(k));
+  if (!kind) return;
+  const prefs = await getPrefs();
+  if (!prefs.autoHighlights && !prefs.autoAnalyze) return;
+  autoStarted = true;
+  try {
+    autoDoc = await extractDocument(document, { kind, source: 'page', url: location.href });
+  } catch {
+    return;
+  }
+  if (prefs.autoHighlights) {
+    const findings = ruleFindings(autoDoc);
+    if (findings.length > 0) {
+      auto = { doc: autoDoc, findings, source: 'rules' };
+      await drawAuto(result.actionControls);
+    }
+  }
+  if (prefs.autoAnalyze) {
+    void chrome.runtime.sendMessage({ type: 'auto-analyze', doc: autoDoc } satisfies SpecterMessage).catch(() => {});
+  }
 }
 
 function fingerprint(root: Element): string {

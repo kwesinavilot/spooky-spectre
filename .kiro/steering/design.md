@@ -161,7 +161,9 @@ The effect level setting (`immersive | subtle | quiet`) is stored in settings. *
 3. Confidence is at least 0.85.
 4. A moment of agreement: the pointer enters a 120px zone around the detected submit, "Start trial" or Accept control; that control receives keyboard focus; or the user presses "Show on page" for that finding.
 
-**Frequency.** At most once per finding per page load, once per site per day, and three times per day across all sites. After that, the same finding shows Haunting instead. The counters live in local settings and reset daily.
+**Frequency.** Once per finding per page load. No daily caps (removed in v0.18.0 at the user's request). A repeat moment for the same finding shows Haunting.
+
+**Possessed (Spec 15, opt-in).** Adds a fifth trigger: the moment a qualifying finding is detected, once per page load, even on page load. The scene: grey drain of the page except the clause, the button and the callout; white lightning; a lunging ghost; blood drips; breathing dark edges; hands creeping toward the button and stopping short; a face behind the callout whose eyes follow the pointer; the clause shivering; five drifting ghosts; a ghost cursor; stinger, drone and heartbeat; a whispered warning; the callout typing itself out. Held up to 10 s. Choosing Possessed shows a photosensitivity warning with Cancel as the default, and flashing, sound and the whisper each have a switch.
 
 **The callout.** A popover beside the control (never over it) states the verified consequence with its section, for example: "Before you press this: renews at GHS 120 per month (§4.2). Cancel at least 24 hours before renewal." It includes **Why am I seeing this?**, which opens the finding and its quote. Specter never prevents the click, never calls `preventDefault`, and never delays the site.
 
@@ -171,11 +173,18 @@ The effect level setting (`immersive | subtle | quiet`) is stored in settings. *
 
 **Sound.** Off by default. If the user turns it on (Immersive only), one soft tone of at most 1 s plays at the start of Possession. Never on page load.
 
-### 5.4 Hard limits (every level)
+### 5.4 Hard limits
 
-- **No flashing.** No element changes brightness or color more than once per second (pulses are ≤ 1 Hz); this stays well inside WCAG 2.3.1's three-flashes-per-second limit.
+Every level except Possessed:
+- **No flashing.** No element changes brightness or color more than once per second (pulses are ≤ 1 Hz).
 - No jump scares: nothing appears suddenly at full size or full opacity, and nothing appears on page load.
 - No looping animation. Animations last at most 3 s, except ghost drift (6 s, once) and the vignette hold (while the callout is open, 8 s at most).
+
+Possessed relaxes those three, and keeps a hard floor that is never crossed:
+- **Never more than three flashes in any one second**, white light only, never saturated red (WCAG 2.3.1 general and red flash thresholds). Tested in `possession.test.ts`.
+- Looping (drone, breathing edges, shiver) only while the callout is open, 10 s at most.
+
+Every level, Possessed included:
 - All effects are `pointer-events: none`, except Specter's own ghost markers and callouts. Effects never move page layout.
 - **Esc dismisses everything at once**: callout, vignette, ghosts and sound.
 - Highlights and ghost markers stay visible with zero animation.

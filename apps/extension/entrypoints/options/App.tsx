@@ -24,7 +24,9 @@ export default function App() {
           />
         </SectionCard>
         <SectionCard title="Haunting level">
-          <p className="text-muted">Immersive, Subtle, or Quiet (set up in onboarding).</p>
+          <p className="text-muted">
+            Possessed, Immersive, Subtle or Quiet. Change it in the side panel's Settings, with automatic findings.
+          </p>
         </SectionCard>
         <SiteAccess />
         <Card>

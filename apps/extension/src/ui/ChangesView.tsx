@@ -157,7 +157,7 @@ function Comparison({
   }
 
   const changes = comparison.sections;
-  const rise = level === 'immersive' ? 'sv-res-immersive' : level === 'subtle' ? 'sv-res-subtle' : '';
+  const rise = level === 'immersive' || level === 'possessed' ? 'sv-res-immersive' : level === 'subtle' ? 'sv-res-subtle' : '';
   const select = (side: 'a' | 'b', id: string) =>
     onTarget({ agreementId: agreement.id, a: side === 'a' ? id : pair.a.id, b: side === 'b' ? id : pair.b.id });
 

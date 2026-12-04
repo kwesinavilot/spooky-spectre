@@ -4,29 +4,25 @@
  * "Show on page" for a finding. Asks the rules module (`possession.ts`) whether Possession fires, and if it
  * does, draws a callout beside the control. Specter never prevents the click and never delays the site.
  */
+import type { EffectLevel } from '@specter/core/schema';
 import type { MarkItem } from './messaging';
-import {
-  countersForDay,
-  decideEffect,
-  POINTER_ZONE_PX,
-  shouldPlayTone,
-  siteKey,
-  TONE_SECONDS,
-  type Moment,
-  type PossessionCounters,
-} from './possession';
+import { decideEffect, POINTER_ZONE_PX, shouldPlayTone, TONE_SECONDS, type Moment } from './possession';
 import {
   animationsOn,
   hasMark,
   hauntMarker,
+  markerRect,
   openPopover,
   overlayLayer,
   pushEscape,
+  revealMark,
 } from './pageHighlight';
+import { startPossessed, typeOut } from './possessedEffects';
 
-const STORAGE_KEY = 'possessionCounters';
 const CALLOUT_WIDTH = 320;
 const CALLOUT_HOLD_MS = 8000;
+/** Possessed holds a little longer, so the whole scene plays out. Esc ends it at any time. */
+const POSSESSED_HOLD_MS = 10000;
 const CONTROL_SELECTOR = 'button, a, input[type=submit], input[type=button], [role=button]';
 const GHOST_SVG =
   '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" ' +
@@ -34,28 +30,67 @@ const GHOST_SVG =
   '<path d="M5 21V11a7 7 0 0 1 14 0v10l-2.33-1.6L14.33 21 12 19.4 9.67 21 7.33 19.4Z"/>' +
   '<circle cx="9.5" cy="11" r="0.6" fill="currentColor"/><circle cx="14.5" cy="11" r="0.6" fill="currentColor"/></svg>';
 
-type Level = 'immersive' | 'subtle' | 'quiet';
+type Level = EffectLevel;
+
+/** Possessed mode's parts, each of which the user can turn off. */
+export interface PossessedParts {
+  sound: boolean;
+  whisper: boolean;
+  flashes: boolean;
+}
 
 interface State {
   items: MarkItem[];
   controls: { label: string }[];
   level: Level;
   reduce: boolean;
-  /** The user's "Sound during Possession" setting. Off by default. */
+  /** The user's "Sound during Possession" setting (Immersive). Off by default. */
   sound?: boolean;
+  possessed?: PossessedParts;
 }
 
-let state: State = { items: [], controls: [], level: 'subtle', reduce: false, sound: false };
+const NO_PARTS: PossessedParts = { sound: false, whisper: false, flashes: false };
+
+let state: State = { items: [], controls: [], level: 'subtle', reduce: false, sound: false, possessed: NO_PARTS };
 /** Findings already possessed on this page load. Resets on reload. */
 const shownThisLoad = new Set<string>();
+/** Possessed fires on arrival once per page load, however many findings come in. */
+let arrived = false;
 let callout: { key: string; close: () => void } | null = null;
 let pointer: { x: number; y: number } | null = null;
 let bound = false;
 let frame = 0;
 
 /** Updates the effect level and sound without changing the findings, for when the user changes a setting. */
-export function setPossessionLevel(level: Level, reduce: boolean, sound = state.sound ?? false): void {
-  state = { ...state, level, reduce, sound };
+export function setPossessionLevel(
+  level: Level,
+  reduce: boolean,
+  sound = state.sound ?? false,
+  possessed: PossessedParts = state.possessed ?? NO_PARTS,
+): void {
+  state = { ...state, level, reduce, sound, possessed };
+}
+
+/**
+ * Possessed mode: the moment a verified, high-impact clause is found on this page, without waiting for the
+ * user to reach the button. Once per page load. The callout goes beside the agreement button when the page
+ * has one, otherwise beside the clause, which is scrolled into view.
+ */
+export function arrive(): void {
+  if (arrived || state.level !== 'possessed' || state.reduce) return;
+  const item = state.items
+    .filter((i) => i.concern === 'high' && i.verified && hasMark(i.id))
+    .sort((a, b) => b.confidence - a.confidence)[0];
+  if (!item) return;
+  arrived = true;
+  const control = controlElements()[0];
+  if (control) {
+    void moment(`arrive:${item.id}`, () => control.getBoundingClientRect(), 'detected', item.id);
+    return;
+  }
+  revealMark(item.id);
+  // After the scroll settles, so the callout sits beside the clause.
+  window.setTimeout(() => void moment(`arrive:${item.id}`, () => markerRect(item.id), 'detected', item.id), 450);
 }
 
 /**
@@ -112,7 +147,7 @@ export function dispose(): void {
     document.removeEventListener('focusin', onFocusIn, true);
     bound = false;
   }
-  state = { items: [], controls: [], level: state.level, reduce: state.reduce, sound: state.sound };
+  state = { items: [], controls: [], level: state.level, reduce: state.reduce, sound: state.sound, possessed: state.possessed };
 }
 
 function bind(): void {
@@ -175,25 +210,9 @@ export function momentForFinding(id: string, markerRect: () => DOMRect | null): 
   void moment(`finding:${id}`, markerRect, 'show', id);
 }
 
-async function readCounters(): Promise<unknown> {
-  try {
-    return (await chrome.storage.local.get(STORAGE_KEY))[STORAGE_KEY];
-  } catch {
-    return undefined;
-  }
-}
-
-async function writeCounters(c: PossessionCounters): Promise<void> {
-  try {
-    await chrome.storage.local.set({ [STORAGE_KEY]: c });
-  } catch {
-    // Storage unavailable: the caps still hold for this page load.
-  }
-}
-
 /**
- * One moment of agreement. Picks the strongest High, verified finding that has a marker, asks the rules
- * module, and draws the callout or haunts the marker when a cap applies.
+ * One moment. Picks the strongest High, verified finding that has a marker, asks the rules module, and
+ * draws the callout, or haunts the marker when this finding was already possessed on this page load.
  */
 async function moment(key: string, anchor: () => DOMRect | null, m: Moment, onlyId?: string): Promise<void> {
   if (callout && callout.key === key) return;
@@ -203,19 +222,17 @@ async function moment(key: string, anchor: () => DOMRect | null, m: Moment, only
   const item = candidates[0];
   if (!item) return;
 
-  const counters = countersForDay(await readCounters(), new Date());
-  const out = decideEffect(
+  const decision = decideEffect(
     { id: item.id, concern: item.concern, verified: item.verified, confidence: item.confidence },
     m,
-    { site: siteKey(location.href), counters, shownThisLoad },
+    { shownThisLoad, level: state.level },
   );
-  if (out.decision === 'none') return;
-  if (out.decision === 'capped') {
+  if (decision === 'none') return;
+  if (decision === 'repeat') {
     hauntMarker(item.id);
     return;
   }
   shownThisLoad.add(item.id);
-  await writeCounters(out.counters);
   openCallout(key, anchor, item);
 }
 
@@ -255,10 +272,14 @@ function openCallout(key: string, anchor: () => DOMRect | null, item: MarkItem):
   box.setAttribute('role', 'dialog');
   box.setAttribute('aria-label', 'Specter: before you press this');
 
+  const possessed = state.level === 'possessed' && !state.reduce && animationsOn();
+  if (possessed) box.classList.add('possessed');
   const text = document.createElement('p');
   text.className = 'sentence';
   const section = item.section ? ` (${item.section})` : '';
-  text.textContent = `Before you press this: ${item.card.title}${section}`;
+  const message = `Before you press this: ${item.card.title}${section}`;
+  text.textContent = message;
+  box.setAttribute('aria-description', message);
 
   const row = document.createElement('div');
   row.className = 'row';
@@ -282,6 +303,24 @@ function openCallout(key: string, anchor: () => DOMRect | null, item: MarkItem):
   const rect = anchor();
   if (rect) positionCallout(box, rect);
 
+  // Possessed: the full scene (src/possessedEffects.ts). It ends with the callout.
+  let stopPossessed = () => {};
+  let stopTyping = () => {};
+  if (possessed) {
+    const parts = state.possessed ?? NO_PARTS;
+    stopPossessed = startPossessed({
+      layer: lay,
+      findingId: item.id,
+      anchor,
+      callout: box,
+      words: `Before you press this. ${item.card.title}. ${item.card.sentence}`,
+      flashes: parts.flashes,
+      sound: shouldPlayTone({ level: state.level, reduce: state.reduce, soundOn: parts.sound }),
+      whisper: parts.whisper,
+    });
+    stopTyping = typeOut(text, message);
+  }
+
   // Immersive adds a vignette and ghosts that drift once; both end with the callout.
   const extras: HTMLElement[] = [];
   if (state.level === 'immersive' && !state.reduce && animationsOn()) {
@@ -301,19 +340,22 @@ function openCallout(key: string, anchor: () => DOMRect | null, item: MarkItem):
   }
 
   // One soft tone at the start of Possession, if the user turned sound on (Immersive only).
-  const stopTone = shouldPlayTone({ level: state.level, reduce: state.reduce, soundOn: state.sound === true })
-    ? playTone()
-    : () => {};
+  const stopTone =
+    state.level === 'immersive' && shouldPlayTone({ level: state.level, reduce: state.reduce, soundOn: state.sound === true })
+      ? playTone()
+      : () => {};
 
   const release = pushEscape(() => {
     closeCallout();
     return true;
   });
-  const timer = window.setTimeout(() => closeCallout(), CALLOUT_HOLD_MS);
+  const timer = window.setTimeout(() => closeCallout(), possessed ? POSSESSED_HOLD_MS : CALLOUT_HOLD_MS);
   callout = {
     key,
     close: () => {
       // Esc, Dismiss and the hold timeout end everything at once, sound included.
+      stopTyping();
+      stopPossessed();
       stopTone();
       release();
       window.clearTimeout(timer);

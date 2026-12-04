@@ -14,6 +14,7 @@ import {
   type IconName,
 } from '@specter/ui';
 import { getPrefs, setPrefs, type SpecterPrefs } from '../../src/prefs';
+import { PossessedWarning } from '../../src/ui/PossessedWarning';
 import { disableBackground, enableBackground } from '../../src/access';
 import { cardEffect, LevelGhost, usePrefersReducedMotion } from './Haunt';
 import {
@@ -286,6 +287,12 @@ export function Step3({ background, onBackground }: { background: boolean; onBac
 
 const EFFECTS: { value: SpecterPrefs['effectLevel']; title: string; description: string }[] = [
   {
+    value: 'possessed',
+    title: 'Possessed',
+    description:
+      'For the brave. The page drains to grey, lightning flashes, hands reach for the button and a voice whispers the clause. Fires the moment a serious clause is found.',
+  },
+  {
     value: 'immersive',
     title: 'Immersive',
     description:
@@ -319,6 +326,8 @@ export function Step4({
   pick: { level: SpecterPrefs['effectLevel']; n: number } | null;
 }) {
   const reduce = usePrefersReducedMotion();
+  // Possessed needs an explicit yes after the warning; until then the previous level stays.
+  const [askPossessed, setAskPossessed] = useState(false);
   return (
     <>
       <div className="space-y-6">
@@ -338,11 +347,19 @@ export function Step4({
                   name="effect"
                   value={e.value}
                   checked={selected}
-                  onChange={(v) => onChange({ effectLevel: v as SpecterPrefs['effectLevel'] })}
+                  onChange={(v) => {
+                    if (v === 'possessed' && prefs.effectLevel !== 'possessed') {
+                      setAskPossessed(true);
+                      return;
+                    }
+                    setAskPossessed(false);
+                    onChange({ effectLevel: v as SpecterPrefs['effectLevel'] });
+                  }}
                   title={
                     <span className="flex items-center gap-2">
                       {e.title}
                       {e.value === 'subtle' ? <Chip variant="ghost">Recommended</Chip> : null}
+                      {e.value === 'possessed' ? <Chip variant="high">Flashing lights</Chip> : null}
                     </span>
                   }
                   description={e.description}
@@ -361,6 +378,15 @@ export function Step4({
             );
           })}
         </fieldset>
+        {askPossessed ? (
+          <PossessedWarning
+            onAccept={() => {
+              setAskPossessed(false);
+              onChange({ effectLevel: 'possessed' });
+            }}
+            onCancel={() => setAskPossessed(false)}
+          />
+        ) : null}
       </div>
 
       <div>

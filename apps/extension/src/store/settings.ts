@@ -1,8 +1,8 @@
 import { create } from 'zustand';
-import { DEFAULT_EXCLUDED_DOMAINS, type TokenName } from '@specter/core';
+import { DEFAULT_EXCLUDED_DOMAINS, type EffectLevel, type TokenName } from '@specter/core';
 import { db } from '../db/database';
 
-export type HauntingLevel = 'immersive' | 'subtle' | 'quiet';
+export type HauntingLevel = EffectLevel;
 
 const SETTINGS_KEY = 'settings';
 

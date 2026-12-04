@@ -9,6 +9,17 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '0.18.0',
+    date: '2026-10-31',
+    summary: 'Possessed mode, and findings that appear without a click.',
+    highlights: [
+      { title: 'Possessed.', text: 'A fourth effect level for the brave: lightning, whispers, hands and a face that watches you.' },
+      { title: 'Found on device.', text: 'Clauses that matter are marked the moment an agreement is detected. Nothing is sent.' },
+      { title: 'Analyze automatically.', text: 'Optional: send detected agreements to your AI model without a click, within a daily budget.' },
+      { title: 'No daily limits.', text: 'A serious clause gets the full warning every time.' },
+    ],
+  },
+  {
     version: '0.17.0',
     date: '2026-10-31',
     summary: 'Signs worth checking: what Specter notices about a page before you type into it.',
