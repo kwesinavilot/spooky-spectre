@@ -233,7 +233,12 @@ function FindingCard({
             </Button>
             <Button
               variant="secondary"
-              onClick={() => useSidePanel.getState().askAbout(`Explain this clause: ${finding.summary}`)}
+              onClick={() =>
+                useSidePanel.getState().askAbout(`Explain this clause: "${finding.evidence.exactQuote}"`, {
+                  sectionId: finding.evidence.sectionId,
+                  quote: finding.evidence.exactQuote,
+                })
+              }
             >
               Explain
             </Button>

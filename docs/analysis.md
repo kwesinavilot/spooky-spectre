@@ -18,17 +18,28 @@ plain words with at most a short quote, and must cite sections. `general` is opt
 what binding arbitration usually means, shown under "General background · not from this agreement". The
 model also proposes up to three follow-up questions, shown as suggestions. A question that matches no
 section can still be asked; it is sent with no agreement text and can only get background. `askDocument`
-(ai) keeps only citations that point to a section that was sent.
-An answer without such a citation is not shown as an answer: it becomes "The terms do not say." with a
-"Not stated" chip. Citation chips open the saved passage in the panel and also try to show the section
-on the live page, by its opening words. When the page no longer matches, the panel says so and keeps the
-saved passage. A cited excerpt is not a finding: it is unverified, never starts Possession, and its
-popover has no "Source verified" chip. Suggested questions come back after each answer. **Explain** on a
-finding opens Ask with a question about it in the box; nothing is sent until the user presses Ask.
-Spec: `.kiro/specs/specter/ask-specter`. Checked by unit tests and typecheck; the chip highlighting and
-Explain have not been tried in Chrome.
+(ai) keeps only citations that point to a section that was sent; `matchCitation` accepts the id with
+brackets, a "§", other case, or the section's heading. A reply has one of four outcomes:
+- **Answered:** a cited answer.
+- **The terms do not say:** only when the model reports the text is silent, with a "Not stated" chip.
+- **Unverified (0.17.1):** the model said something about the agreement but cited nothing that was sent.
+  The answer is not shown; the panel says it could not be checked and offers Try again. Before 0.17.1 this
+  case was shown as "The terms do not say.", which wrongly claimed the text was silent.
+- **Chat (0.17.1):** greetings and small talk get a short reply with no chip.
 
-**Not built yet:** Save snapshot, and asking about saved or changed agreements (Specs 8 and 9).
+The reply parser tolerates numeric citations, too many follow-ups, over-long text and prose around the
+JSON. A section longer than the budget is cut around the part that matches the question best
+(`bestWindow`), not from its start, so a clause deep in a long policy page is still sent. **Explain** on a
+finding fills the box with the clause's exact quote and always sends that clause's own section, cut around
+the quote (`sectionAround`), with the best matches after it; nothing is sent until the user presses send.
+The input is a small text area with a send button: Enter sends, Shift+Enter adds a line. The header chip
+reads "Choose a model" when no model is chosen.
+
+Citation chips open the saved passage in the panel and also try to show the section on the live page, by
+its opening words. When the page no longer matches, the panel says so and keeps the saved passage. A cited
+excerpt is not a finding: it is unverified, never starts Possession, and its popover has no "Source
+verified" chip. Spec: `.kiro/specs/specter/ask-specter`. Checked by unit tests and typecheck; not yet tried
+in Chrome since 0.17.1.
 
 ## Pipeline
 

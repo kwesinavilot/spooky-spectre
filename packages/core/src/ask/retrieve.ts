@@ -40,6 +40,58 @@ function score(text: string, terms: string[]): number {
   return hits;
 }
 
+const STEP = 300;
+
+/**
+ * The `size`-character slice of `text` that holds the most question words, widened to word boundaries.
+ * Used when a section is longer than the budget, so a clause deep in a long policy is still sent.
+ */
+export function bestWindow(text: string, terms: string[], size: number): string {
+  if (text.length <= size) return text;
+  let best = 0;
+  let bestScore = -1;
+  for (let start = 0; start < text.length; start += STEP) {
+    const s = score(text.slice(start, start + size), terms);
+    if (s > bestScore) {
+      bestScore = s;
+      best = start;
+    }
+    if (start + size >= text.length) break;
+  }
+  let start = Math.min(best, text.length - size);
+  let end = start + size;
+  // Do not start or end mid-word.
+  if (start > 0) {
+    const space = text.indexOf(' ', start);
+    if (space >= 0 && space < start + 40) start = space + 1;
+  }
+  if (end < text.length) {
+    const space = text.lastIndexOf(' ', end);
+    if (space > end - 40) end = space;
+  }
+  return text.slice(start, end);
+}
+
+/**
+ * Sections around one passage, for "Explain" on a finding: the section that holds it, cut around the
+ * passage when long. Empty when the section is not in the document.
+ */
+export function sectionAround(
+  doc: Pick<ExtractedDocument, 'text' | 'sections'>,
+  sectionId: string,
+  quote: string,
+  maxChars = ASK_MAX_CHARS,
+): RetrievedSection[] {
+  const s = doc.sections.find((x) => x.id === sectionId);
+  if (!s) return [];
+  const full = doc.text.slice(s.startOffset, s.endOffset);
+  if (full.length <= maxChars) return [{ id: s.id, heading: s.heading, text: full }];
+  const at = quote ? full.indexOf(quote) : -1;
+  if (at < 0) return [{ id: s.id, heading: s.heading, text: bestWindow(full, questionTerms(quote), maxChars) }];
+  const start = Math.max(0, Math.min(at - Math.floor((maxChars - quote.length) / 2), full.length - maxChars));
+  return [{ id: s.id, heading: s.heading, text: full.slice(start, start + maxChars) }];
+}
+
 /** An earlier turn of the conversation, as retrieval needs it. */
 export interface PriorTurn {
   question: string;
@@ -113,8 +165,8 @@ export function retrieveSections(
     if (chosen.length >= maxSections) break;
     const remaining = maxChars - size;
     if (remaining <= 0) break;
-    // A long section is cut to the remaining budget rather than dropped.
-    const text = r.text.length > remaining ? r.text.slice(0, remaining) : r.text;
+    // A long section is cut to the remaining budget around the part that matches best, not from its start.
+    const text = r.text.length > remaining ? bestWindow(r.text, terms, remaining) : r.text;
     size += text.length;
     chosen.push({ index: r.index, out: { id: r.section.id, heading: r.section.heading, text } });
   }

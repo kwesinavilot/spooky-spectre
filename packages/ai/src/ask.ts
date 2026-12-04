@@ -23,7 +23,9 @@ Rules you must follow:
 - Never state an amount, date or percentage about this agreement unless it is written in the sections.
 - Never say a clause is legal, illegal, lawful or unlawful, and do not give legal advice. You may say what the person might want to check or ask the company.
 - Use the earlier conversation to understand follow-up questions. Facts about the agreement still come only from the sections.
-- "followUps": up to 3 short questions the person might ask next about this agreement.`;
+- "citations" must be section ids exactly as written inside the square brackets of the section headers, for example "s-4". Never cite a heading or a number on its own.
+- If the message is a greeting, thanks or small talk rather than a question, reply briefly and warmly in "general", set "answer" to "", "notStated" to false and "citations" to [].
+- "followUps": up to 3 short questions the person might ask next about this agreement, based on the sections you were given.`;
 
 export interface AskTurn {
   question: string;
@@ -47,17 +49,57 @@ export function buildAskPrompt(question: string, sections: RetrievedSection[], h
   return ['Agreement sections:', body, '', ...convo, `Question: ${question}`].join('\n');
 }
 
-/** Strips a Markdown code fence if present, then parses and validates the reply. */
-export function parseAskReply(raw: string): AskReply | null {
+/** The JSON object in a reply: a Markdown fence is stripped, and text around the object is ignored. */
+function jsonObject(raw: string): unknown {
   const trimmed = raw.trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '');
-  let json: unknown;
   try {
-    json = JSON.parse(trimmed);
+    return JSON.parse(trimmed);
   } catch {
-    return null;
+    const start = trimmed.indexOf('{');
+    const end = trimmed.lastIndexOf('}');
+    if (start < 0 || end <= start) return null;
+    try {
+      return JSON.parse(trimmed.slice(start, end + 1));
+    } catch {
+      return null;
+    }
   }
-  const parsed = AskReply.safeParse(json);
+}
+
+const cut = (v: unknown, max: number) => (typeof v === 'string' ? v.slice(0, max) : v);
+
+/**
+ * Parses and validates the reply. Small slips that do not change the meaning are tidied first: numbers as
+ * citations, too many follow-ups, over-long text. Anything else that does not match the schema is rejected.
+ */
+export function parseAskReply(raw: string): AskReply | null {
+  const json = jsonObject(raw);
+  if (!json || typeof json !== 'object') return null;
+  const o = json as Record<string, unknown>;
+  const tidy = {
+    ...o,
+    answer: cut(o.answer ?? '', 2000),
+    general: o.general === undefined ? null : cut(o.general, 1200),
+    citations: Array.isArray(o.citations) ? o.citations.map((c) => String(c)).slice(0, 8) : o.citations,
+    followUps: Array.isArray(o.followUps)
+      ? o.followUps.filter((q) => typeof q === 'string').map((q) => (q as string).slice(0, 160)).slice(0, 5)
+      : [],
+  };
+  const parsed = AskReply.safeParse(tidy);
   return parsed.success ? parsed.data : null;
+}
+
+/**
+ * Maps a cited id to a section that was sent. Accepts the id as written, with brackets, a "§" or different
+ * case, and a section's heading in place of its id. Returns null when it names nothing that was sent.
+ */
+export function matchCitation(cited: string, sections: RetrievedSection[]): string | null {
+  const c = cited.trim().replace(/^[[(§\s]+|[\])\s]+$/g, '').trim().toLowerCase();
+  if (!c) return null;
+  const byId = sections.find((s) => s.id.toLowerCase() === c);
+  if (byId) return byId.id;
+  const byHeading = sections.find((s) => s.heading && s.heading.trim().toLowerCase() === c);
+  return byHeading?.id ?? null;
 }
 
 export interface AskInput {
@@ -81,6 +123,13 @@ export type AskOutcome =
       notStated: boolean;
       followUps: string[];
     }
+  /** A greeting or small talk: a short reply, nothing about the agreement. */
+  | { status: 'chat'; reply: string; followUps: string[] }
+  /**
+   * The model answered about the agreement but cited nothing that was sent, so the answer cannot be checked
+   * and is not shown. Different from "The terms do not say", which is a claim about the text.
+   */
+  | { status: 'unverified'; general: string | null; followUps: string[] }
   | { status: 'invalid_output' };
 
 /**
@@ -99,8 +148,9 @@ export async function askDocument(input: AskInput): Promise<AskOutcome> {
   const reply = parseAskReply(raw);
   if (!reply) return { status: 'invalid_output' };
 
-  const sent = new Set(input.sections.map((s) => s.id));
-  const citations = [...new Set(reply.citations.filter((id) => sent.has(id)))];
+  const citations = [
+    ...new Set(reply.citations.map((c) => matchCitation(c, input.sections)).filter((id): id is string => id !== null)),
+  ];
   const general = reply.general?.trim() ? reply.general.trim() : null;
   const seen = new Set<string>();
   const followUps = reply.followUps
@@ -109,8 +159,18 @@ export async function askDocument(input: AskInput): Promise<AskOutcome> {
     .filter((q) => (seen.has(q.toLowerCase()) ? false : (seen.add(q.toLowerCase()), true)))
     .slice(0, MAX_FOLLOW_UPS);
 
-  if (citations.length === 0) {
+  const answer = reply.answer.trim();
+  if (citations.length > 0 && answer) {
+    return { status: 'answered', answer, general, citations, notStated: reply.notStated, followUps };
+  }
+  // Small talk: nothing about the agreement was said.
+  if (!answer && !reply.notStated) {
+    return general ? { status: 'chat', reply: general, followUps } : { status: 'invalid_output' };
+  }
+  // The model says the text is silent: that needs no citation.
+  if (reply.notStated || answer === NOT_STATED_ANSWER) {
     return { status: 'answered', answer: NOT_STATED_ANSWER, general, citations: [], notStated: true, followUps };
   }
-  return { status: 'answered', answer: reply.answer, general, citations, notStated: reply.notStated, followUps };
+  // A statement about the agreement with nothing to check it against.
+  return { status: 'unverified', general, followUps };
 }

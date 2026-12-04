@@ -36,10 +36,19 @@ multi-browser support, cloud sync and accounts.
 ## [Unreleased]
 
 ### Fixed
+- Ask Specter showed "The terms do not say." whenever the model's citations did not match a sent section
+  id exactly, even for a clause quoted from the page. Citations are now matched with brackets, "§", case or
+  the heading. An answer that still cites nothing is withheld as "could not be checked" with Try again,
+  instead of claiming the terms are silent. Greetings get a short reply. The reply parser tolerates
+  numeric citations, extra follow-ups and prose around the JSON. Long sections are cut around the best
+  match instead of from the start, and Explain sends the clause's exact quote and its own section. Core,
+  ai and extension tests ran; not yet tried in Chrome.
 - Graveyard: deleting an agreement, a consent record or a reminder now updates the page at once. Changes
   were announced only to other extension pages, never to the page that made them. Extension test added.
 
 ### Changed
+- Ask input is a small text area with a send button (Enter sends, Shift+Enter for a new line); the long
+  Ask button is gone. The header shows "Choose a model" when no model is chosen.
 - Graveyard, Reminders and Your data buttons show an icon before the label (Open, Compare, Delete, Record
   my choice, Add a reminder, Mark done, Export JSON, Delete all). New icons: trash, open, compare, send,
   bell, plus, record, download. Extension tests and typecheck ran.

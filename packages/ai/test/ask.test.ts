@@ -31,18 +31,40 @@ describe('Ask Specter replies', () => {
     expect(out).toMatchObject({ status: 'answered', answer: 'It renews every month.', citations: ['s-4-2'] });
   });
 
-  it('turns an uncited claim into "The terms do not say." but keeps general background', async () => {
+  it('withholds an uncited claim as unverified, rather than claiming the terms are silent, and keeps background', async () => {
     const out = await ask(
       '{"answer":"It renews yearly.","general":"Auto-renewal usually means you are charged until you cancel.","citations":["s-99"],"notStated":false}',
     );
     expect(out).toEqual({
-      status: 'answered',
-      answer: 'The terms do not say.',
+      status: 'unverified',
       general: 'Auto-renewal usually means you are charged until you cancel.',
-      citations: [],
-      notStated: true,
       followUps: [],
     });
+  });
+
+  it('says the terms do not say only when the model reports the text is silent', async () => {
+    const out = await ask('{"answer":"The terms do not say.","citations":[],"notStated":true}');
+    expect(out).toMatchObject({ status: 'answered', answer: 'The terms do not say.', notStated: true });
+  });
+
+  it('accepts citations written with brackets, a section sign, other case or the heading', async () => {
+    for (const cited of ['[s-4-2]', '§ S-4-2', '4.2 Subscription and renewal']) {
+      const out = await ask(JSON.stringify({ answer: 'It renews monthly.', citations: [cited], notStated: false }));
+      expect(out).toMatchObject({ status: 'answered', citations: ['s-4-2'] });
+    }
+  });
+
+  it('answers small talk briefly, without "Not stated"', async () => {
+    const out = await ask('{"answer":"","general":"Hi! Ask me anything about this agreement.","citations":[],"notStated":false}', 'hi');
+    expect(out).toEqual({ status: 'chat', reply: 'Hi! Ask me anything about this agreement.', followUps: [] });
+  });
+
+  it('tolerates numeric citations, extra follow-ups and text around the JSON', () => {
+    const reply = parseAskReply(
+      'Here you go: {"answer":"Yes.","citations":[7],"notStated":false,"followUps":["a","b","c","d","e","f","g"]} Thanks',
+    );
+    expect(reply?.citations).toEqual(['7']);
+    expect(reply?.followUps).toHaveLength(5);
   });
 
   it('returns a general explanation alongside a cited answer', async () => {
