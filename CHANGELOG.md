@@ -36,6 +36,10 @@ multi-browser support, cloud sync and accounts.
 ## [Unreleased]
 
 ### Fixed
+- Side panel: the whole panel could scroll, carrying the bottom nav up and leaving a gap under it. The
+  panel is now fixed to the viewport and only its body scrolls. On Ask, the composer stays at the bottom of
+  the body, just above the nav, and the thread scrolls to the newest turn. Typecheck, extension tests and
+  build ran; not yet tried in Chrome.
 - Open in Specter on a page marker's popover did nothing when the side panel was closed. The background
   now opens the panel from the click, and the panel switches to Findings, scrolls to the finding, expands
   and focuses it. A panel that opens without the analysis (findings are memory only) shows the popover's

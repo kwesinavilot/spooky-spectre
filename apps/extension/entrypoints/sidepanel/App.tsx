@@ -13,6 +13,7 @@ import {
 } from '@specter/ui';
 import { DEFAULT_EXCLUDED_DOMAINS, shouldAnalyze } from '@specter/core';
 import { useSidePanel, type SidePanelTab } from '../../src/store/sidepanel';
+import { parseOpenFinding, takePendingFinding } from '../../src/openFinding';
 import { openHelp, openTab } from '../../src/nav';
 import { getPrefs, onPrefsChanged, setPrefs, type SpecterPrefs } from '../../src/prefs';
 import { ExcludedSites } from '../../src/ui/ExcludedSites';
@@ -49,11 +50,24 @@ export default function App() {
   // 120 ms tab fade, none under Quiet or reduced motion, none until the setting is known.
   const fade = motion && motion !== 'quiet' ? 'sv-tab-in' : '';
 
-  // "Open in Specter" on the page asks the panel to show the Findings tab.
+  // "Open in Specter" on the page shows that finding in the Findings tab. When the click opened this panel,
+  // the finding is handed over through session storage (src/openFinding.ts).
   useEffect(() => {
-    const listener = (raw: unknown) => {
-      const m = raw as { type?: string };
-      if (m.type === 'focus-finding') useSidePanel.getState().setTab('findings');
+    void chrome.tabs.query({ active: true, currentWindow: true }).then(async ([t]) => {
+      if (t?.id === undefined) return;
+      const pending = await takePendingFinding(t.id);
+      if (pending) useSidePanel.getState().focusFinding({ id: pending.id, card: pending.card, section: pending.section });
+    });
+    const listener = (raw: unknown, sender: chrome.runtime.MessageSender) => {
+      const m = raw as { type?: string; id?: unknown };
+      if (m.type === 'focus-finding' && typeof m.id === 'string') useSidePanel.getState().focusFinding({ id: m.id });
+      const tabId = sender.tab?.id;
+      if (m.type === 'open-finding' && tabId !== undefined) {
+        const pending = parseOpenFinding(raw, tabId);
+        if (pending) useSidePanel.getState().focusFinding({ id: pending.id, card: pending.card, section: pending.section });
+        // The background also stored it for a closed panel; this panel is open, so drop it.
+        window.setTimeout(() => void takePendingFinding(tabId), 1000);
+      }
       return false;
     };
     chrome.runtime.onMessage.addListener(listener);
@@ -66,7 +80,8 @@ export default function App() {
   };
 
   return (
-    <div className="flex h-screen flex-col bg-bg text-fg">
+    // Fixed to the panel: only the body scrolls, so the header and the bottom nav never move.
+    <div className="fixed inset-0 flex flex-col overflow-hidden bg-bg text-fg">
       {drill ? (
         <DrillIn title={drill === 'settings' ? 'Settings' : 'AI connectivity'} onBack={back} animate={fade !== ''}>
           {drill === 'settings' ? <SettingsBody /> : <AiConnectivity />}
@@ -85,18 +100,24 @@ export default function App() {
           }
         />
       )}
-      <main className="flex-1 overflow-y-auto p-4" hidden={drill !== null}>
-        <section hidden={tab !== 'page'} aria-label="Page" className={fade}>
+      <main id="panel-body" className="min-h-0 flex-1 overflow-y-auto px-4 pt-4" hidden={drill !== null}>
+        <section hidden={tab !== 'page'} aria-label="Page" className={`pb-4 ${fade}`}>
           <PageTab />
         </section>
-        <section hidden={tab !== 'findings'} aria-label="Findings" className={fade}>
+        <section hidden={tab !== 'findings'} aria-label="Findings" className={`pb-4 ${fade}`}>
           <FindingsTab />
         </section>
-        <section hidden={tab !== 'ask'} aria-label="Ask" className={fade}>
+        {/* Fills the body so the Ask composer sits at the bottom even when the thread is short. A display class
+            only when shown, so it never overrides `hidden`. */}
+        <section hidden={tab !== 'ask'} aria-label="Ask" className={`${tab === 'ask' ? 'flex min-h-full flex-col' : ''} ${fade}`}>
           <AskTab />
         </section>
       </main>
-      {drill ? null : <PanelNav tabs={TABS} active={tab} onChange={onNav} />}
+      {drill ? null : (
+        <div className="shrink-0">
+          <PanelNav tabs={TABS} active={tab} onChange={onNav} />
+        </div>
+      )}
     </div>
   );
 }
@@ -121,10 +142,10 @@ function DrillIn({
   }, [title]);
   return (
     <>
-      <div ref={wrap}>
+      <div ref={wrap} className="shrink-0">
         <PanelHeader title={title} onBack={onBack} />
       </div>
-      <div className={`flex-1 overflow-y-auto p-4 ${animate ? 'sv-drill-in' : ''}`}>{children}</div>
+      <div className={`min-h-0 flex-1 overflow-y-auto p-4 ${animate ? 'sv-drill-in' : ''}`}>{children}</div>
     </>
   );
 }

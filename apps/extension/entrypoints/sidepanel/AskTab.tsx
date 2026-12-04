@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { ASK_HISTORY_TURNS, askDocument, ProviderError, type AskTurn } from '@specter/ai';
 import { retrieveForTurn, sectionAround, type PriorTurn, type RetrievedSection } from '@specter/core';
 import { Button, Card, Chip, Icon, InsetCard } from '@specter/ui';
@@ -65,6 +65,14 @@ export function AskTab() {
   }, [docKey]);
 
   const [model, setModel] = useState<string | null>(null);
+  const end = useRef<HTMLDivElement>(null);
+  // Keep the newest turn in view as the thread grows. Only the panel body scrolls.
+  const lastStatus = turns.length > 0 ? `${turns.length}:${turns[turns.length - 1]!.status}` : '';
+  useEffect(() => {
+    if (!lastStatus) return;
+    const body = end.current?.closest('#panel-body');
+    body?.scrollTo({ top: body.scrollHeight });
+  }, [lastStatus]);
   useEffect(() => {
     void getPrefs().then((p) => {
       setMaxChars(budgetChars(p.tokenBudget));
@@ -236,7 +244,7 @@ export function AskTab() {
 
   const inputId = 'ask-question';
   return (
-    <div className="space-y-3">
+    <div className="flex flex-1 flex-col gap-3">
       <div className="flex items-center justify-between gap-2">
         <h3 className="text-h3 font-semibold">Ask Specter</h3>
         {model === '' ? (
@@ -360,8 +368,15 @@ export function AskTab() {
         </div>
       ) : null}
 
+      <p className="text-caption text-muted">
+        Facts about this agreement come only from its text and are cited. General background is labelled. Informational
+        assistance, not legal advice.
+      </p>
+      <div ref={end} aria-hidden="true" className="flex-1" />
+
+      {/* The composer stays at the bottom of the panel body, just above the nav, while the conversation scrolls. */}
       <form
-        className="space-y-2"
+        className="sticky bottom-0 -mx-4 space-y-2 border-t border-line bg-bg px-4 pb-3 pt-3"
         onSubmit={(e: FormEvent) => {
           e.preventDefault();
           void ask(draft);
@@ -395,7 +410,6 @@ export function AskTab() {
             <Icon name="send" />
           </button>
         </div>
-        <p className="text-caption text-muted">Enter to send, Shift+Enter for a new line.</p>
 
         {draft.trim() ? (
           <InsetCard>
@@ -407,12 +421,8 @@ export function AskTab() {
           </InsetCard>
         ) : null}
 
+        <p className="text-caption text-muted">Enter to send, Shift+Enter for a new line.</p>
       </form>
-
-      <p className="text-caption text-muted">
-        Facts about this agreement come only from its text and are cited. General background is labelled. Informational
-        assistance, not legal advice.
-      </p>
     </div>
   );
 }
