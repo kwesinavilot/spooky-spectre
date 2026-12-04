@@ -36,6 +36,12 @@ multi-browser support, cloud sync and accounts.
 
 ## [Unreleased]
 
+## [0.18.0] - 2026-10-31
+
+Spec 15 (Possessed mode and automatic findings) closed, built for Kiroween at the user's request. The
+background worker now carries the AI SDK for automatic analysis, so `background.js` is 1.37 MB. Manual
+checks in Chrome remain for Specs 6, 8, 9, 11 to 15.
+
 ### Added
 - On-device rule findings in core (`ruleFindings`, `packages/core/src/onDevice`): automatic renewal, charges
   after a trial, no refunds, cancellation deadlines, arbitration and class-action waivers and selling data
